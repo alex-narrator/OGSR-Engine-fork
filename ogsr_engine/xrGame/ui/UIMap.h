@@ -129,22 +129,3 @@ public:
 protected:
     virtual void UpdateSpots();
 };
-
-class CUIMiniMap : public CUICustomMap
-{
-    typedef CUICustomMap inherited;
-
-public:
-    CUIMiniMap();
-    virtual ~CUIMiniMap();
-
-    virtual void Init(shared_str name, CInifile& gameLtx, LPCSTR sh_name);
-
-    virtual void Draw();
-    virtual bool GetPointerTo(const Fvector2& src, float item_radius, Fvector2& pos, float& heading); // position and heading for drawing pointer to src pos
-    virtual bool NeedShowPointer(Frect r);
-    virtual bool IsRectVisible(Frect r);
-
-protected:
-    virtual void UpdateSpots();
-};
