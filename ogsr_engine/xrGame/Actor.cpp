@@ -89,7 +89,6 @@ static bool updated{};
 CActor::CActor() : CEntityAlive(), current_ik_cam_shift(0)
 {
     encyclopedia_registry = xr_new<CEncyclopediaRegistryWrapper>();
-    game_news_registry = xr_new<CGameNewsRegistryWrapper>();
     // Cameras
     cameras[eacFirstEye] = xr_new<CCameraFirstEye>(this);
     cameras[eacFirstEye]->Load("actor_firsteye_cam");
@@ -140,7 +139,6 @@ CActor::~CActor()
     xr_delete(m_memory);
 
     xr_delete(encyclopedia_registry);
-    xr_delete(game_news_registry);
 #ifdef DEBUG
     Device.seqRender.Remove(this);
 #endif
@@ -333,8 +331,6 @@ void CActor::Load(LPCSTR section)
 
     // Alex ADD: for smooth crouch fix
     CurrentHeight = CameraHeight();
-
-    m_news_to_show = READ_IF_EXISTS(pSettings, r_u32, section, "news_to_show", NEWS_TO_SHOW);
 }
 
 void CActor::PHHit(SHit& H) { m_pPhysics_support->in_Hit(H, !g_Alive()); }
@@ -658,8 +654,6 @@ void CActor::UpdateCL()
             shader_exports.set_hud_params({});
         }
     }
-
-    UpdateDefferedMessages();
 
     if (g_Alive())
         CStepManager::update();

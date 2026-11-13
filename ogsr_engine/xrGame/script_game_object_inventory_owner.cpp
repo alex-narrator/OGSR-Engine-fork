@@ -99,26 +99,6 @@ void AddIconedTalkMessage(CScriptGameObject*, LPCSTR text, LPCSTR texture_name, 
         pGameSP->TalkMenu->AddIconedMessage(text, texture_name, tex_rect, templ_name ? templ_name : "iconed_answer_item");
 }
 
-bool GiveGameNews(CScriptGameObject*, LPCSTR text, LPCSTR texture_name, const Frect& tex_rect, int delay, int show_time)
-{
-    GAME_NEWS_DATA news_data;
-    news_data.news_text = text;
-    if (show_time != 0)
-        news_data.show_time = show_time; // override default
-
-    VERIFY(xr_strlen(texture_name) > 0);
-
-    news_data.texture_name = texture_name;
-    news_data.tex_rect = tex_rect;
-
-    if (delay == 0)
-        Actor()->AddGameNews(news_data);
-    else
-        Actor()->AddGameNews_deffered(news_data, delay);
-
-    return true;
-}
-
 bool CScriptGameObject::HasInfo(LPCSTR info_id)
 {
     CInventoryOwner* pInventoryOwner = smart_cast<CInventoryOwner*>(&object());
@@ -149,6 +129,13 @@ xrTime CScriptGameObject::GetInfoTime(LPCSTR info_id)
         return xrTime(0);
 }
 
+LPCSTR CScriptGameObject::GetArticleName(LPCSTR article_id)
+{
+    CEncyclopediaArticle A;
+    A.Load(article_id);
+    return A.data()->name.c_str();
+}
+
 LPCSTR CScriptGameObject::GetArticleText(LPCSTR article_id)
 {
     CEncyclopediaArticle A;
@@ -164,6 +151,42 @@ CUIStatic* CScriptGameObject::GetArticleImage(LPCSTR article_id)
         return &A.data()->image;
     else
         return nullptr;
+}
+
+int CScriptGameObject::GetArticleType(LPCSTR article_id)
+{
+    CEncyclopediaArticle A;
+    A.Load(article_id);
+    return A.data()->articleType;
+}
+
+LPCSTR CScriptGameObject::GetArticleGroup(LPCSTR article_id)
+{
+    CEncyclopediaArticle A;
+    A.Load(article_id);
+    return A.data()->group.c_str();
+}
+
+void CScriptGameObject::GetArticles(luabind::object O)
+{
+    lua_State* L = O.lua_state();
+    lua_createtable(L, 0, 0);
+    CActor* pActor = smart_cast<CActor*>(&object());
+    if (!pActor)
+    {
+        ai().script_engine().script_log(ScriptStorage::eLuaMessageTypeError, "CScriptGameObject::GetArticles non-CActor object !!!");
+        return;
+    }
+    const auto& known_articles = pActor->encyclopedia_registry->registry().objects();
+    u32 i = 1;
+    int tidx = lua_gettop(L);
+    for (const auto& article : known_articles)
+    {
+        lua_pushinteger(L, i); // key
+        lua_pushstring(L, article.article_id.c_str());
+        lua_settable(L, tidx);
+        i += 1;
+    }
 }
 
 bool CScriptGameObject::IsTalking()

@@ -18,9 +18,6 @@
 #include "xrServer_Objects_ALife_Monsters.h"
 #include "alife_registry_wrappers.h"
 #include "map_manager.h"
-#include "ui/UIMainIngameWnd.h"
-#include "ui/UIPdaWnd.h"
-#include "ui/UIDiaryWnd.h"
 #include "ui/UITalkWnd.h"
 #include "game_object_space.h"
 #include "script_callback_ex.h"
@@ -38,68 +35,30 @@ void CActor::AddEncyclopediaArticle(const CInfoPortion* info_portion, bool rever
     VERIFY(info_portion);
     auto& article_vector = encyclopedia_registry->registry().objects();
 
-    xr_vector<pda_section::part> updated_pda;
-    auto update_pda_section = [&updated_pda](const auto& data) {
-        pda_section::part p = pda_section::encyclopedia;
-        switch (data.article_type)
-        {
-        case ARTICLE_DATA::eEncyclopediaArticle: p = pda_section::encyclopedia; break;
-        case ARTICLE_DATA::eJournalArticle: p = pda_section::journal; break;
-        case ARTICLE_DATA::eInfoArticle: p = pda_section::info; break;
-        case ARTICLE_DATA::eTaskArticle: p = pda_section::quests; break;
-        default: NODEFAULT;
-        };
-        auto it = std::find(updated_pda.begin(), updated_pda.end(), p);
-        if (it == updated_pda.end())
-            updated_pda.push_back(p);
-    };
-
-    bool force_update = false;
     auto last_end = article_vector.end();
     for (const auto& id : (revert ? info_portion->Articles() : info_portion->ArticlesDisable()))
     {
-        last_end = std::remove_if(article_vector.begin(), last_end, [&](const auto& it) {
-            if (it.article_id == id)
-            {
-                force_update = true;
-                update_pda_section(it);
-                return true;
-            }
-            return false;
-        });
+        last_end = std::remove_if(article_vector.begin(), last_end, [&](const auto& it) { return it.article_id == id; });
     }
     article_vector.erase(last_end, article_vector.end());
 
-    if (revert)
+    if (!revert)
     {
-        if (std::find(updated_pda.begin(), updated_pda.end(), pda_section::encyclopedia) == updated_pda.end())
-            updated_pda.push_back(pda_section::encyclopedia);
-        if (std::find(updated_pda.begin(), updated_pda.end(), pda_section::journal) == updated_pda.end())
-            updated_pda.push_back(pda_section::journal);
-    }
-    else
         for (const auto& id : info_portion->Articles())
         {
             const auto it = std::find_if(article_vector.begin(), article_vector.end(), [&id](const auto& it) { return it.article_id == id; });
+
             if (it != article_vector.end())
                 continue;
 
             CEncyclopediaArticle article;
             article.Load(id);
+
             ARTICLE_DATA::EArticleType _atype = article.data()->articleType;
-            auto& Data = article_vector.emplace_back(id, Level().GetGameTime(), _atype);
+            article_vector.emplace_back(id, Level().GetGameTime(), _atype);
 
             callback(GameObject::eArticleInfo)(lua_game_object(), article.data()->group.c_str(), article.data()->name.c_str(), _atype, article.data()->text.c_str());
-            force_update = true;
-
-            update_pda_section(Data);
         }
-
-    if (!updated_pda.empty() && HUD().GetUI())
-    {
-        auto* pGameSP = smart_cast<CUIGameSP*>(HUD().GetUI()->UIGame());
-        for (const auto& p : updated_pda)
-            pGameSP->PdaMenu->PdaContentsChanged(p, !revert, force_update);
     }
 }
 
@@ -112,28 +71,6 @@ void CActor::AddGameTask(const CInfoPortion* info_portion) const
     for (TASK_ID_VECTOR::const_iterator it = info_portion->GameTasks().begin(); it != info_portion->GameTasks().end(); it++)
     {
         GameTaskManager().GiveGameTaskToActor(*it, 0);
-    }
-}
-
-void CActor::PushNewsData(GAME_NEWS_DATA& news_data)
-{
-    GAME_NEWS_VECTOR& news_vector = game_news_registry->registry().objects();
-    news_data.receive_time = Level().GetGameTime();
-    news_vector.push_back(news_data);
-    if (news_vector.size() > NewsToShow())
-        news_vector.pop_front();
-}
-
-void CActor::AddGameNews(GAME_NEWS_DATA& news_data)
-{
-    PushNewsData(news_data);
-
-    if (HUD().GetUI())
-    {
-        HUD().GetUI()->UIMainIngameWnd->ReceiveNews(&news_data);
-        CUIGameSP* pGameSP = smart_cast<CUIGameSP*>(HUD().GetUI()->UIGame());
-        if (pGameSP)
-            pGameSP->PdaMenu->PdaContentsChanged(pda_section::news);
     }
 }
 
@@ -305,30 +242,6 @@ void CActor::LostPdaContact(CInventoryOwner* pInvOwner)
     };
 
     callback(GameObject::eOnPDAContactRemove)(pInvOwner->object_id());
-}
-
-void CActor::AddGameNews_deffered(GAME_NEWS_DATA& news_data, u32 delay)
-{
-    GAME_NEWS_DATA* d = xr_new<GAME_NEWS_DATA>(news_data);
-    //*d = news_data;
-    m_defferedMessages.emplace_back().news_data = d;
-    m_defferedMessages.back().time = Device.dwTimeGlobal + delay;
-    std::sort(m_defferedMessages.begin(), m_defferedMessages.end());
-}
-void CActor::UpdateDefferedMessages()
-{
-    while (m_defferedMessages.size())
-    {
-        SDefNewsMsg& M = m_defferedMessages.back();
-        if (M.time <= Device.dwTimeGlobal)
-        {
-            AddGameNews(*M.news_data);
-            xr_delete(M.news_data);
-            m_defferedMessages.pop_back();
-        }
-        else
-            break;
-    }
 }
 
 bool CActor::OnDialogSoundHandlerStart(CInventoryOwner* inv_owner, LPCSTR phrase)

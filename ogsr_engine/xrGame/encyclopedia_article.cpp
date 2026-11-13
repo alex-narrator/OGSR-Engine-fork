@@ -57,7 +57,6 @@ void CEncyclopediaArticle::load_shared(LPCSTR)
     THROW3(pNode, "encyclopedia article id=", *item_data.id);
 
     float pic_scale = pXML->ReadAttribFlt(pNode, "pic_scale", 1);
-    bool auto_kx = !!pXML->ReadAttribInt(pNode, "pic_auto_kx", 0);
 
     // текст
     data()->text = pXML->Read(pNode, "text", 0, "");
@@ -66,27 +65,22 @@ void CEncyclopediaArticle::load_shared(LPCSTR)
     // группа
     data()->group = pXML->ReadAttrib(pNode, "group", "");
 
+    if (pXML->NavigateToNode(pNode, "texture", 0))
     {
-        if (pXML->NavigateToNode(pNode, "texture", 0))
-        {
-            pXML->SetLocalRoot(pNode);
-            CUIXmlInit::InitTexture(*pXML, "", 0, &data()->image);
-            pXML->SetLocalRoot(pXML->GetRoot());
-        }
+        pXML->SetLocalRoot(pNode);
+        CUIXmlInit::InitTexture(*pXML, "", 0, &data()->image);
+        pXML->SetLocalRoot(pXML->GetRoot());
     }
 
     if (data()->image.TextureAvailable())
     {
-        Frect r = data()->image.GetUIStaticItem().GetOriginalRect();
         data()->image.SetAutoDelete(false);
 
-        float dx = r.width() * pic_scale * (auto_kx ? UI()->get_current_kx() : 1) - r.width();
-        float dy = r.height() * pic_scale - r.height();
-        r.x2 += dx;
-        r.y2 += dy;
-        data()->image.SetTextureOffset(dx / 2, dy / 2);
+        const auto r = data()->image.GetUIStaticItem().GetOriginalRect();
+        Fvector2 size{r.width() * UI()->get_current_kx(), r.height()};
+        size.mul(pic_scale);
 
-        data()->image.SetWndRect(0, 0, r.width(), r.height());
+        data()->image.SetWndSize(size);
     };
 
     // Тип статьи

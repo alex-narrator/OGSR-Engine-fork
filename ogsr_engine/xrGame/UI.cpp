@@ -8,14 +8,12 @@
 #include "level.h"
 #include "game_cl_base.h"
 #include "ui/UIMainIngameWnd.h"
-#include "ui/UIMessagesWindow.h"
 #include "ui/UIPdaWnd.h"
 
 CUI::CUI(CHUDManager* p)
 {
     UIMainIngameWnd = xr_new<CUIMainIngameWnd>();
     UIMainIngameWnd->Init();
-    m_pMessagesWnd = xr_new<CUIMessagesWindow>();
 
     m_Parent = p;
     pUIGame = NULL;
@@ -26,7 +24,6 @@ CUI::CUI(CHUDManager* p)
 
 CUI::~CUI()
 {
-    xr_delete(m_pMessagesWnd);
     xr_delete(pUIGame);
     xr_delete(UIMainIngameWnd);
 }
@@ -73,7 +70,6 @@ void CUI::UIOnFrame()
         if (pUIGame)
             pUIGame->OnFrame();
     }
-    m_pMessagesWnd->Update();
 }
 //--------------------------------------------------------------------
 #include "inventory.h"
@@ -98,19 +94,6 @@ bool CUI::Render()
         if (GameIndicatorsShown())
         {
             UIMainIngameWnd->Draw();
-            m_pMessagesWnd->Draw();
-        }
-        // Оставил рендер новостей под этим условием чтобы при скриптовом скрытии ui сообщения продолжали быть видны,
-        // а при скрытии с клавиатуры - нет. Способ кривоватый но посмотрим, мб и так пойдет.
-        else if (!HUD().GetUI()->hud_disabled_by_user)
-        {
-            if (auto gSP = smart_cast<CUIGameSP*>(pUIGame))
-            {
-                if (!gSP->PdaMenu->GetVisible())
-                    m_pMessagesWnd->Draw();
-            }
-            else
-                m_pMessagesWnd->Draw();
         }
     }
 

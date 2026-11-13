@@ -16,14 +16,14 @@
 //////////////////////////////////////////////////////////////////////////
 struct SArticleData : CSharedResource
 {
-    shared_str name;
-    shared_str group;
+    shared_str name{};
+    shared_str group{};
 
     //картинка
-    CUIStatic image;
+    CUIStatic image{};
 
     //текст статьи
-    xr_string text;
+    xr_string text{};
 
     //секция ltx, откуда читать данные
     //	shared_str ltx;

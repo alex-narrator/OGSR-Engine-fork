@@ -32,8 +32,6 @@
 #include "player_hud.h"
 #include "UIGameSP.h"
 #include "ui/UIPDAWnd.h"
-#include "ui/UIEncyclopediaWnd.h"
-#include "ui/UIDiaryWnd.h"
 
 #include "debug_renderer.h"
 
@@ -83,25 +81,6 @@ BOOL CActor::net_Spawn(CSE_Abstract* DC)
     //-------------------------------------
     // инициализация реестров, используемых актером
     encyclopedia_registry->registry().init(ID());
-    game_news_registry->registry().init(ID());
-
-    {
-        auto& news = game_news_registry->registry().objects();
-        if (news.size() > NewsToShow())
-        {
-            size_t s = news.size();
-            news.erase(news.begin(), news.begin() + (news.size() - NewsToShow()));
-            Msg("[%s]: purge %u news items, %u left", __FUNCTION__, s - news.size(), news.size());
-        }
-    }
-
-    if (HUD().GetUI())
-    {
-        CUIGameSP* pGameSP = smart_cast<CUIGameSP*>(HUD().GetUI()->UIGame());
-        if (pGameSP)
-            pGameSP->PdaMenu->UIEncyclopediaWnd->FillEncyclopedia();
-        pGameSP->PdaMenu->UIDiaryWnd->FillNews();
-    }
 
     if (!CInventoryOwner::net_Spawn(DC))
         return FALSE;

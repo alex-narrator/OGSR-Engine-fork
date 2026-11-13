@@ -305,8 +305,12 @@ public:
     bool DontHasInfo(LPCSTR info_id);
     xrTime GetInfoTime(LPCSTR info_id);
 
+    LPCSTR GetArticleName(LPCSTR article_id);
     LPCSTR GetArticleText(LPCSTR article_id);
     CUIStatic* GetArticleImage(LPCSTR article_id);
+    int GetArticleType(LPCSTR article_id);
+    LPCSTR GetArticleGroup(LPCSTR article_id);
+    void GetArticles(luabind::object O);
 
     bool IsTalking();
     void StopTalk();
@@ -847,6 +851,5 @@ add_to_type_list(CScriptGameObject)
 
 void AddTalkMessage(CScriptGameObject*, LPCSTR text, bool is_actor = false);
 void AddIconedTalkMessage(CScriptGameObject*, LPCSTR text, LPCSTR texture_name, const Frect& tex_rect, LPCSTR templ_name);
-bool GiveGameNews(CScriptGameObject*, LPCSTR text, LPCSTR texture_name, const Frect& tex_rect, int delay, int show_time);
 
 #include "script_game_object_impl.h" // alpet: исправление error LNK2019: unresolved external symbol "public: class CGameObject & __thiscall CScriptGameObject::object(void)const "

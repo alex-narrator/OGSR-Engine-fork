@@ -18,7 +18,6 @@
 using namespace ACTOR_DEFS;
 
 class CInfoPortion;
-struct GAME_NEWS_DATA;
 class CActorCondition;
 class CCustomOutfit;
 class CInventoryContainer;
@@ -26,7 +25,6 @@ class CHelmet;
 class CKnownContactsRegistryWrapper;
 class CEncyclopediaRegistryWrapper;
 class CGameTaskRegistryWrapper;
-class CGameNewsRegistryWrapper;
 class CCharacterPhysicsSupport;
 // refs
 class ENGINE_API CCameraBase;
@@ -153,23 +151,6 @@ protected:
     virtual void AddGameTask(const CInfoPortion* info_portion) const;
 
 protected:
-    struct SDefNewsMsg
-    {
-        GAME_NEWS_DATA* news_data;
-        u32 time;
-        bool operator<(const SDefNewsMsg& other) const { return time > other.time; }
-    };
-    xr_vector<SDefNewsMsg> m_defferedMessages;
-    void UpdateDefferedMessages();
-    u32 m_news_to_show;
-
-public:
-    void AddGameNews_deffered(GAME_NEWS_DATA& news_data, u32 delay);
-    virtual void AddGameNews(GAME_NEWS_DATA& news_data);
-    void PushNewsData(GAME_NEWS_DATA& news_data);
-    u32 NewsToShow() { return m_news_to_show; };
-
-protected:
     CGameTaskManager* m_game_task_manager{};
 
 public:
@@ -177,7 +158,6 @@ public:
     virtual void RunTalkDialog(CInventoryOwner* talk_partner);
     CGameTaskManager& GameTaskManager() const { return *m_game_task_manager; }
     CEncyclopediaRegistryWrapper* encyclopedia_registry;
-    CGameNewsRegistryWrapper* game_news_registry;
     CCharacterPhysicsSupport* m_pPhysics_support;
 
     LPCSTR Name() override { return CInventoryOwner::Name(); }

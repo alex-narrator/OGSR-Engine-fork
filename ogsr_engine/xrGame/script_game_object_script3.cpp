@@ -129,7 +129,6 @@ class_<CScriptGameObject> script_register_game_object2(class_<CScriptGameObject>
         .def("give_info_portion", &CScriptGameObject::GiveInfoPortion)
         .def("disable_info_portion", &CScriptGameObject::DisableInfoPortion)
         .def("get_known_info", &CScriptGameObject::GetKnownInfo)
-        .def("give_game_news", &GiveGameNews)
 
         .def("give_phrase", &AddTalkMessage)
         .def("give_talk_message", &AddIconedTalkMessage)
@@ -138,8 +137,12 @@ class_<CScriptGameObject> script_register_game_object2(class_<CScriptGameObject>
         .def("dont_has_info", &CScriptGameObject::DontHasInfo)
         .def("get_info_time", &CScriptGameObject::GetInfoTime)
 
+        .def("get_article_name", &CScriptGameObject::GetArticleName)
         .def("get_article_text", &CScriptGameObject::GetArticleText)
         .def("get_article_image", &CScriptGameObject::GetArticleImage)
+        .def("get_article_type", &CScriptGameObject::GetArticleType)
+        .def("get_article_group", &CScriptGameObject::GetArticleGroup)
+        .def("get_articles", &CScriptGameObject::GetArticles)
 
         .def("is_talking", &CScriptGameObject::IsTalking)
         .def("stop_talk", &CScriptGameObject::StopTalk)

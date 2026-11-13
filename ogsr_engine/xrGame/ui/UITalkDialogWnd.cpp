@@ -11,7 +11,6 @@
 #include "HUDManager.h"
 #include "UIGameSP.h"
 #include "UIPdaWnd.h"
-#include "UIDiaryWnd.h"
 
 constexpr auto TALK_XML = "talk.xml";
 constexpr auto TRADE_CHARACTER_XML = "trade_character.xml";
@@ -121,10 +120,7 @@ void CUITalkDialogWnd::AddQuestion(LPCSTR str, LPCSTR value, int number)
     UIQuestionsList->AddWindow(itm, true);
     Register(itm);
 }
-#include "../game_news.h"
-#include "../level.h"
-#include "../actor.h"
-#include "../alife_registry_wrappers.h"
+
 void CUITalkDialogWnd::AddAnswer(LPCSTR SpeakerName, LPCSTR str, bool bActor)
 {
     CUIAnswerItem* itm = xr_new<CUIAnswerItem>(m_uiXml, bActor ? "actor_answer_item" : "other_answer_item");
@@ -132,27 +128,13 @@ void CUITalkDialogWnd::AddAnswer(LPCSTR SpeakerName, LPCSTR str, bool bActor)
     UIAnswersList->AddWindow(itm, true);
     UIAnswersList->ScrollToEnd();
 
-    GAME_NEWS_DATA news_data;
-    xr_string str_;
-    str_ = SpeakerName;
-    str_ += " >> ";
-    str_ += str;
-
-    news_data.m_type = GAME_NEWS_DATA::eTalk;
-    news_data.news_text = str_.c_str();
-    //.	news_data.texture_name			= "ui\\ui_icons_npc";
     CUICharacterInfo& ci = bActor ? UICharacterInfoLeft : UICharacterInfoRight;
 
-    news_data.texture_name = ci.IconName();
-    news_data.tex_rect = ci.UIIcon().GetUIStaticItem().GetOriginalRect();
-    news_data.tex_rect.x2 = news_data.tex_rect.width();
-    news_data.tex_rect.y2 = news_data.tex_rect.height();
-    // news_data.receive_time			= Level().GetGameTime();
-
-    Actor()->PushNewsData(news_data);
-    CUIGameSP* pGameSP = smart_cast<CUIGameSP*>(HUD().GetUI()->UIGame());
-    if (pGameSP)
-        pGameSP->PdaMenu->UIDiaryWnd->AddNews();
+    if (const char* callback = READ_IF_EXISTS(pSettings, r_string, "engine_callbacks", "on_talk_answer_add", nullptr))
+    {
+        if (luabind::functor<void> lua_function; ai().script_engine().functor(callback, lua_function))
+            lua_function(ci.OwnerID(), str);
+    }
 }
 
 void CUITalkDialogWnd::AddIconedAnswer(LPCSTR text, LPCSTR texture_name, Frect texture_rect, LPCSTR templ_name)

@@ -1,7 +1,6 @@
 #pragma once
 
 #include "UIDialogWnd.h"
-#include "UIPdaAux.h"
 #include "../encyclopedia_article_defs.h"
 
 class CInventoryOwner;
@@ -10,8 +9,6 @@ class CUIButton;
 class CUITabControl;
 class CUIStatic;
 class CUIMapWnd;
-class CUIEncyclopediaWnd;
-class CUIDiaryWnd;
 
 class CUIPdaWnd : public CUIDialogWnd
 {
@@ -25,8 +22,6 @@ protected:
     // кнопки PDA
     CUITabControl* UITabControl;
 
-    void DrawUpdatedSections();
-
     bool m_mForceRenderUI{};
 
 protected:
@@ -37,11 +32,9 @@ protected:
     CUIWindow* m_pActiveDialog{};
 
 public:
-    EPdaTabs m_pActiveSection;
+    u16 m_pActiveSection{};
     // Поддиалоги PDA
     CUIMapWnd* UIMapWnd{};
-    CUIEncyclopediaWnd* UIEncyclopediaWnd{};
-    CUIDiaryWnd* UIDiaryWnd{};
     virtual void Reset();
 
 public:
@@ -59,11 +52,9 @@ public:
     void MouseMovement(float x, float y);
     virtual bool OnKeyboard(int dik, EUIMessages keyboard_action) override;
 
-    void SetActiveSubdialog(EPdaTabs section);
+    void SetActiveSubdialog(u16 section);
     int GetActiveSubdialog() { return m_pActiveSection; };
     virtual bool StopAnyMove() { return false; }
-
-    void PdaContentsChanged(pda_section::part type, bool = true, bool = false);
 
     Fvector2 last_cursor_pos{};
     bool bButtonL{}, bButtonR{};

@@ -16,7 +16,6 @@
 #include "relation_registry_defs.h"
 
 #include "gametaskdefs.h"
-#include "game_news.h"
 #include "map_location_defs.h"
 
 #pragma warning(push)
@@ -50,12 +49,6 @@ add_to_registry_type_list(CKnownContactsRegistry)
 add_to_registry_type_list(CEncyclopediaRegistry)
 #define encyclopedia_articles define_constant(CEncyclopediaRegistry)
 #define registry_type_list save_registry_type_list(CEncyclopediaRegistry)
-
-    //список новостей полученных актером, состоит из новостей симуляции и сюжетных (скриптованых) новостей
-    typedef CALifeAbstractRegistry<u16, GAME_NEWS_VECTOR> CGameNewsRegistry;
-add_to_registry_type_list(CGameNewsRegistry)
-#define game_news define_constant(CGameNewsRegistry)
-#define registry_type_list save_registry_type_list(CGameNewsRegistry)
 
     //список описаний персонажей, которые уже задействованы в игре
     typedef CALifeAbstractRegistry<shared_str, int> CSpecificCharacterRegistry;

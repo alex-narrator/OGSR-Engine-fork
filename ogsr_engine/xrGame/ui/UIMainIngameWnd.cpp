@@ -1,12 +1,10 @@
 #include "stdafx.h"
 
 #include "UIMainIngameWnd.h"
-#include "UIMessagesWindow.h"
 
 #include <dinput.h>
 #include "../HUDManager.h"
 
-#include "../game_news.h"
 #include "../xr_3da/xr_input.h"
 
 static CUIMainIngameWnd* GetMainIngameWindow()
@@ -44,13 +42,6 @@ bool CUIMainIngameWnd::OnKeyboardPress(int dik)
     }
 
     return false;
-}
-
-void CUIMainIngameWnd::ReceiveNews(GAME_NEWS_DATA* news)
-{
-    VERIFY(news->texture_name.size());
-
-    HUD().GetUI()->m_pMessagesWnd->AddIconedPdaMessage(*(news->texture_name), news->tex_rect, news->SingleLineText(), news->show_time);
 }
 
 using namespace luabind;

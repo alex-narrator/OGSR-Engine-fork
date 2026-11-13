@@ -15,11 +15,8 @@
 #include "UITabControl.h"
 //#include "UIPdaCommunication.h"
 #include "UIMapWnd.h"
-#include "UIDiaryWnd.h"
 #include "UIFrameLineWnd.h"
-#include "UIEncyclopediaWnd.h"
 #include "../object_broker.h"
-#include "UIMessagesWindow.h"
 #include "UIMainIngameWnd.h"
 #include "UITabButton.h"
 #include "../actor.h"
@@ -29,7 +26,6 @@
 #include "UIScriptWnd.h"
 
 constexpr auto PDA_XML = "pda.xml";
-u32 g_pda_info_state{};
 
 CUIPdaWnd::CUIPdaWnd()
 {
@@ -41,8 +37,6 @@ CUIPdaWnd::CUIPdaWnd()
 CUIPdaWnd::~CUIPdaWnd()
 {
     delete_data(UIMapWnd);
-    delete_data(UIEncyclopediaWnd);
-    delete_data(UIDiaryWnd);
 }
 
 //////////////////////////////////////////////////////////////////////////
@@ -77,14 +71,6 @@ void CUIPdaWnd::Init()
     UIMapWnd = xr_new<CUIMapWnd>();
     UIMapWnd->Init("pda_map.xml", "map_wnd");
 
-    // Oкно новостей
-    UIDiaryWnd = xr_new<CUIDiaryWnd>();
-    UIDiaryWnd->Init();
-
-    // Окно энциклопедии
-    UIEncyclopediaWnd = xr_new<CUIEncyclopediaWnd>();
-    UIEncyclopediaWnd->Init();
-
     // Tab control
     UITabControl = xr_new<CUITabControl>();
     UITabControl->SetAutoDelete(true);
@@ -92,7 +78,7 @@ void CUIPdaWnd::Init()
     xml_init.InitTabControl(uiXml, "tab", 0, UITabControl);
     UITabControl->SetMessageTarget(this);
 
-    m_pActiveSection = eptNoActiveTab;
+    m_pActiveSection = u16(-1);
 }
 
 void CUIPdaWnd::SendMessage(CUIWindow* pWnd, s16 msg, void* pData)
@@ -101,7 +87,7 @@ void CUIPdaWnd::SendMessage(CUIWindow* pWnd, s16 msg, void* pData)
     {
         if (TAB_CHANGED == msg)
         {
-            SetActiveSubdialog((EPdaTabs)UITabControl->GetActiveIndex());
+            SetActiveSubdialog((u16)UITabControl->GetActiveIndex());
         }
     }
     else
@@ -249,11 +235,11 @@ void CUIPdaWnd::Hide()
     {
         m_pActiveDialog->Show(false);
         m_pActiveDialog = smart_cast<CUIWindow*>(UIMapWnd); // hack for script window
-        m_pActiveSection = eptNoActiveTab;
+        m_pActiveSection = u16(-1);
     }
 }
 
-void CUIPdaWnd::SetActiveSubdialog(EPdaTabs section)
+void CUIPdaWnd::SetActiveSubdialog(u16 section)
 {
     if (m_pActiveSection == section)
         return;
@@ -267,19 +253,8 @@ void CUIPdaWnd::SetActiveSubdialog(EPdaTabs section)
 
     switch (section)
     {
-    case eptDiary:
-        m_pActiveDialog = smart_cast<CUIWindow*>(UIDiaryWnd);
-        InventoryUtilities::SendInfoToActor("ui_pda_diary");
-        g_pda_info_state &= ~pda_section::diary;
-        break;
-    case eptMap:
+    case 0:
         m_pActiveDialog = smart_cast<CUIWindow*>(UIMapWnd);
-        g_pda_info_state &= ~pda_section::map;
-        break;
-    case eptEncyclopedia:
-        m_pActiveDialog = smart_cast<CUIWindow*>(UIEncyclopediaWnd);
-        InventoryUtilities::SendInfoToActor("ui_pda_encyclopedia");
-        g_pda_info_state &= ~pda_section::encyclopedia;
         break;
     default: // Msg("not registered button identifier [%d]", UITabControl->GetActiveIndex());
         if (const char* callback = READ_IF_EXISTS(pSettings, r_string, "engine_callbacks", "on_pda_custom_tab", nullptr))
@@ -314,53 +289,6 @@ void CUIPdaWnd::Draw()
     last_frame = Device.dwFrame;
 
     inherited::Draw();
-    DrawUpdatedSections();
-}
-
-void CUIPdaWnd::PdaContentsChanged(pda_section::part type, bool flash, bool force_update)
-{
-    if (type == pda_section::encyclopedia)
-    {
-        if (force_update)
-            UIEncyclopediaWnd->ResetArticles();
-        else
-            UIEncyclopediaWnd->ReloadArticles();
-    }
-    else if (type == pda_section::news)
-    {
-        UIDiaryWnd->AddNews();
-        UIDiaryWnd->MarkNewsAsRead(UIDiaryWnd->IsShown());
-    }
-
-    else if (type == pda_section::journal || type == pda_section::info)
-    {
-        if (force_update)
-            UIDiaryWnd->ResetJournal();
-        else
-            UIDiaryWnd->ReloadJournal();
-    }
-
-    if (flash)
-    {
-        g_pda_info_state |= type;
-    }
-}
-void draw_sign(CUIStatic* s, Fvector2& pos)
-{
-    s->SetWndPos(pos);
-    s->Draw();
-}
-
-void CUIPdaWnd::DrawUpdatedSections()
-{
-    if (g_pda_info_state & pda_section::map)
-        UITabControl->GetButtonByIndex(eptMap)->DrawHighlightedText();
-
-    if (g_pda_info_state & pda_section::diary)
-        UITabControl->GetButtonByIndex(eptDiary)->DrawHighlightedText();
-
-    if (g_pda_info_state & pda_section::encyclopedia)
-        UITabControl->GetButtonByIndex(eptEncyclopedia)->DrawHighlightedText();
 }
 
 void CUIPdaWnd::Reset()
@@ -368,10 +296,6 @@ void CUIPdaWnd::Reset()
     inherited::Reset();
     if (UIMapWnd)
         UIMapWnd->Reset();
-    if (UIEncyclopediaWnd)
-        UIEncyclopediaWnd->Reset();
-    if (UIDiaryWnd)
-        UIDiaryWnd->Reset();
 }
 
 bool CUIPdaWnd::OnKeyboard(int dik, EUIMessages keyboard_action)

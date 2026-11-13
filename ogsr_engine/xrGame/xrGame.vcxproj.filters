@@ -4323,9 +4323,6 @@
     <ClInclude Include="PhraseScript.h">
       <Filter>Core\Client\Objects\tasks_info_dialogs\dialogs</Filter>
     </ClInclude>
-    <ClInclude Include="game_news.h">
-      <Filter>Core\Client\Objects\tasks_info_dialogs\news</Filter>
-    </ClInclude>
     <ClInclude Include="Inventory.h">
       <Filter>Core\Client\Objects\inventory</Filter>
     </ClInclude>
@@ -5151,9 +5148,6 @@
     <ClInclude Include="UIDialogHolder.h">
       <Filter>AI\AScript\ScriptClasses\UI</Filter>
     </ClInclude>
-    <ClInclude Include="ui\UIPdaAux.h">
-      <Filter>AI\AScript\ScriptClasses\UI\Common\PdaWnd</Filter>
-    </ClInclude>
     <ClInclude Include="ui\UIPdaWnd.h">
       <Filter>AI\AScript\ScriptClasses\UI\Common\PdaWnd</Filter>
     </ClInclude>
@@ -5181,25 +5175,7 @@
     <ClInclude Include="ui\UITalkWnd.h">
       <Filter>AI\AScript\ScriptClasses\UI\Common\TalkWnd</Filter>
     </ClInclude>
-    <ClInclude Include="ui\UIDiaryWnd.h">
-      <Filter>AI\AScript\ScriptClasses\UI\Common\Diary</Filter>
-    </ClInclude>
-    <ClInclude Include="ui\UIEncyclopediaArticleWnd.h">
-      <Filter>AI\AScript\ScriptClasses\UI\Common\Diary</Filter>
-    </ClInclude>
-    <ClInclude Include="ui\UIEncyclopediaWnd.h">
-      <Filter>AI\AScript\ScriptClasses\UI\Common\Diary</Filter>
-    </ClInclude>
-    <ClInclude Include="ui\UINewsItemWnd.h">
-      <Filter>AI\AScript\ScriptClasses\UI\Common\Diary</Filter>
-    </ClInclude>
-    <ClInclude Include="ui\UINewsWnd.h">
-      <Filter>AI\AScript\ScriptClasses\UI\Common\Diary</Filter>
-    </ClInclude>
     <ClInclude Include="ui\UIMainIngameWnd.h">
-      <Filter>AI\AScript\ScriptClasses\UI\Common\MainIngame</Filter>
-    </ClInclude>
-    <ClInclude Include="ui\UIMessagesWindow.h">
       <Filter>AI\AScript\ScriptClasses\UI\Common\MainIngame</Filter>
     </ClInclude>
     <ClInclude Include="ui\UIPdaMsgListItem.h">
@@ -5219,9 +5195,6 @@
     </ClInclude>
     <ClInclude Include="ui\UIOptionsManagerScript.h">
       <Filter>AI\AScript\ScriptClasses\UI\Common\OptionsItem</Filter>
-    </ClInclude>
-    <ClInclude Include="ui\UITaskDescrWnd.h">
-      <Filter>AI\AScript\ScriptClasses\UI\Common\EventsWnd</Filter>
     </ClInclude>
     <ClInclude Include="ui\MMSound.h">
       <Filter>AI\AScript\ScriptClasses\UI\Common\MM</Filter>
@@ -5321,9 +5294,6 @@
     </ClInclude>
     <ClInclude Include="ui\UITabControl.h">
       <Filter>AI\AScript\ScriptClasses\UI\UIWindows\TabControl</Filter>
-    </ClInclude>
-    <ClInclude Include="ui\UITreeViewItem.h">
-      <Filter>AI\AScript\ScriptClasses\UI\UIWindows\TreeView</Filter>
     </ClInclude>
     <ClInclude Include="ui\UIScriptWnd.h">
       <Filter>AI\AScript\ScriptClasses\UI\UIWindows\ScriptWnd</Filter>
@@ -7336,9 +7306,6 @@
     <ClCompile Include="PhraseScript.cpp">
       <Filter>Core\Client\Objects\tasks_info_dialogs\dialogs</Filter>
     </ClCompile>
-    <ClCompile Include="game_news.cpp">
-      <Filter>Core\Client\Objects\tasks_info_dialogs\news</Filter>
-    </ClCompile>
     <ClCompile Include="Inventory.cpp">
       <Filter>Core\Client\Objects\inventory</Filter>
     </ClCompile>
@@ -8161,9 +8128,6 @@
     <ClCompile Include="UIDialogHolder.cpp">
       <Filter>AI\AScript\ScriptClasses\UI</Filter>
     </ClCompile>
-    <ClCompile Include="ui\UIPdaAux.cpp">
-      <Filter>AI\AScript\ScriptClasses\UI\Common\PdaWnd</Filter>
-    </ClCompile>
     <ClCompile Include="ui\UIPdaWnd.cpp">
       <Filter>AI\AScript\ScriptClasses\UI\Common\PdaWnd</Filter>
     </ClCompile>
@@ -8188,25 +8152,7 @@
     <ClCompile Include="ui\UITalkWnd.cpp">
       <Filter>AI\AScript\ScriptClasses\UI\Common\TalkWnd</Filter>
     </ClCompile>
-    <ClCompile Include="ui\UIDiaryWnd2.cpp">
-      <Filter>AI\AScript\ScriptClasses\UI\Common\Diary</Filter>
-    </ClCompile>
-    <ClCompile Include="ui\UIEncyclopediaArticleWnd.cpp">
-      <Filter>AI\AScript\ScriptClasses\UI\Common\Diary</Filter>
-    </ClCompile>
-    <ClCompile Include="ui\UIEncyclopediaWnd.cpp">
-      <Filter>AI\AScript\ScriptClasses\UI\Common\Diary</Filter>
-    </ClCompile>
-    <ClCompile Include="ui\UINewsItemWnd.cpp">
-      <Filter>AI\AScript\ScriptClasses\UI\Common\Diary</Filter>
-    </ClCompile>
-    <ClCompile Include="ui\UINewsWnd.cpp">
-      <Filter>AI\AScript\ScriptClasses\UI\Common\Diary</Filter>
-    </ClCompile>
     <ClCompile Include="ui\UIMainIngameWnd.cpp">
-      <Filter>AI\AScript\ScriptClasses\UI\Common\MainIngame</Filter>
-    </ClCompile>
-    <ClCompile Include="ui\UIMessagesWindow.cpp">
       <Filter>AI\AScript\ScriptClasses\UI\Common\MainIngame</Filter>
     </ClCompile>
     <ClCompile Include="ui\UIPdaMsgListItem.cpp">
@@ -8226,9 +8172,6 @@
     </ClCompile>
     <ClCompile Include="ui\UIOptionsManagerScript.cpp">
       <Filter>AI\AScript\ScriptClasses\UI\Common\OptionsItem</Filter>
-    </ClCompile>
-    <ClCompile Include="ui\UITaskDescrWnd.cpp">
-      <Filter>AI\AScript\ScriptClasses\UI\Common\EventsWnd</Filter>
     </ClCompile>
     <ClCompile Include="ui\MMSound.cpp">
       <Filter>AI\AScript\ScriptClasses\UI\Common\MM</Filter>
@@ -8337,9 +8280,6 @@
     </ClCompile>
     <ClCompile Include="ui\UITabControl_script.cpp">
       <Filter>AI\AScript\ScriptClasses\UI\UIWindows\TabControl</Filter>
-    </ClCompile>
-    <ClCompile Include="ui\UITreeViewItem.cpp">
-      <Filter>AI\AScript\ScriptClasses\UI\UIWindows\TreeView</Filter>
     </ClCompile>
     <ClCompile Include="ui\UIScriptWnd.cpp">
       <Filter>AI\AScript\ScriptClasses\UI\UIWindows\ScriptWnd</Filter>

@@ -173,11 +173,14 @@ void CUISequenceSimpleItem::Update()
 
         if (ui_game_sp)
         {
-            if (!m_pda_section || 0 == xr_strlen(m_pda_section))
+            std::string_view pda_sec(m_pda_section ? m_pda_section : "");
+            if (pda_sec.empty())
+            {
                 if (ui_game_sp->PdaMenu->IsShown() || ui_game_sp->TalkMenu->IsShown() || ui_game_sp->UIChangeLevelWnd->IsShown())
                     m_UIWindow->Show(false);
                 else
                     m_UIWindow->Show(true);
+            }
         }
     }
 }
@@ -208,33 +211,23 @@ void CUISequenceSimpleItem::Start()
 
     if (g_pGameLevel)
     {
-        bool bShowPda = false;
-        CUIGameSP* ui_game_sp = smart_cast<CUIGameSP*>(HUD().GetUI()->UIGame());
-        if (!_stricmp(m_pda_section, "pda_map"))
+        if (CUIGameSP* ui_game_sp = smart_cast<CUIGameSP*>(HUD().GetUI()->UIGame()))
         {
-            ui_game_sp->PdaMenu->SetActiveSubdialog(eptMap);
-            bShowPda = true;
-        }
-        else
-        {
-            if (!_stricmp(m_pda_section, "pda_diary"))
+            bool bShowPda = false;
+
+            std::string_view pda_sec(m_pda_section ? m_pda_section : "");
+            if (!pda_sec.empty())
             {
-                ui_game_sp->PdaMenu->SetActiveSubdialog(eptDiary);
-                bShowPda = true;
+                int tab_num = 0;
+                auto [ptr, ec] = std::from_chars(pda_sec.data(), pda_sec.data() + pda_sec.size(), tab_num);
+
+                if (ec == std::errc() && ptr == pda_sec.data() + pda_sec.size())
+                {
+                    ui_game_sp->PdaMenu->SetActiveSubdialog(tab_num);
+                    bShowPda = true;
+                }
             }
-            else if (!_stricmp(m_pda_section, "pda_encyclopedia"))
-            {
-                ui_game_sp->PdaMenu->SetActiveSubdialog(eptEncyclopedia); //-V595
-                bShowPda = true;
-            }
-            else if (auto tab_num = EPdaTabs(atoi(m_pda_section)))
-            {
-                ui_game_sp->PdaMenu->SetActiveSubdialog(tab_num);
-                bShowPda = true;
-            }
-        }
-        if (ui_game_sp)
-        {
+
             if (auto Pda = Actor()->GetPDA(); Pda && Pda->Is3DPDA() && psActorFlags.test(AF_3D_PDA))
             {
                 auto& inv = Actor()->inventory();
@@ -243,9 +236,8 @@ void CUISequenceSimpleItem::Start()
                     inv.Activate(PDA_SLOT);
                 else if (active_slot == PDA_SLOT && !bShowPda)
                     inv.Activate(NO_ACTIVE_SLOT);
-                /*Pda->m_bZoomed = zoom_3d_pda;*/
                 zoom_3d_pda ? Pda->OnZoomIn() : Pda->OnZoomOut();
-            }            
+            }
             if ((!ui_game_sp->PdaMenu->IsShown() && bShowPda) || (ui_game_sp->PdaMenu->IsShown() && !bShowPda))
                 HUD().GetUI()->StartStopMenu(ui_game_sp->PdaMenu, true);
         }

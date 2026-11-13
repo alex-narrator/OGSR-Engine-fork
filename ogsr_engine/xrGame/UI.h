@@ -9,7 +9,6 @@ class CHUDManager;
 class CWeapon;
 class CUIGameCustom;
 class CUIMainIngameWnd;
-class CUIMessagesWindow;
 struct SDrawStaticStruct;
 
 class CUI : public CDialogHolder
@@ -20,7 +19,6 @@ class CUI : public CDialogHolder
 public:
     CHUDManager* m_Parent;
     CUIMainIngameWnd* UIMainIngameWnd;
-    CUIMessagesWindow* m_pMessagesWnd;
     bool hud_disabled_by_user{};
 
 public:

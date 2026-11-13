@@ -10,8 +10,6 @@
 
 #include "../script_export_space.h"
 
-struct GAME_NEWS_DATA;
-
 class CUIMainIngameWnd : public CUIWindow
 {
 public:
@@ -21,8 +19,6 @@ public:
     virtual void Init();
 
     bool OnKeyboardPress(int dik);
-
-    void ReceiveNews(GAME_NEWS_DATA* news);
 
     void OnConnected() {};
     void reset_ui() {};

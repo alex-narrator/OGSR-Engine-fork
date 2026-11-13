@@ -11,7 +11,6 @@
 #include "torch.h"
 #include "weapon.h"
 #include "flashlight.h"
-#include "ui/UIMessagesWindow.h"
 
 CFontManager::CFontManager()
 {

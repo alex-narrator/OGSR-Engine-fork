@@ -8,7 +8,6 @@
 #include "map_location.h"
 #include "HUDManager.h"
 #include "actor.h"
-#include "UIGameSP.h"
 #include "ui/UIPDAWnd.h"
 #include "encyclopedia_article.h"
 #include "..\xr_3da\DiscordRPC.hpp"
@@ -406,15 +405,6 @@ void CGameTaskManager::cleanup()
         {
             FindArticleByIDPred pred(article_id);
             article_vector.erase(std::remove_if(article_vector.begin(), article_vector.end(), pred), article_vector.end());
-        }
-        if (HUD().GetUI())
-        {
-            auto* pGameSP = smart_cast<CUIGameSP*>(HUD().GetUI()->UIGame());
-            if (pGameSP)
-            {
-                pGameSP->PdaMenu->PdaContentsChanged(pda_section::encyclopedia, false);
-                pGameSP->PdaMenu->PdaContentsChanged(pda_section::journal, false);
-            }
         }
     }
 }
