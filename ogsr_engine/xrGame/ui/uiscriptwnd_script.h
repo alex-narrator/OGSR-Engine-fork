@@ -9,6 +9,12 @@ struct CWrapperBase : public T, public luabind::wrap_base
     virtual bool OnKeyboard(int dik, EUIMessages keyboard_action) { return luabind::call_member<bool>(this, "OnKeyboard", dik, keyboard_action); }
     static bool OnKeyboard_static(inherited* ptr, int dik, EUIMessages keyboard_action) { return ptr->self_type::inherited::OnKeyboard(dik, keyboard_action); }
 
+    virtual bool OnKeyboardHold(int dik) { return luabind::call_member<bool>(this, "OnKeyboardHold", dik); }
+    static bool OnKeyboardHold_static(inherited* ptr, int dik) { return ptr->self_type::inherited::OnKeyboardHold(dik); }
+
+    virtual bool OnMouse(float x, float y, EUIMessages mouse_action) { return luabind::call_member<bool>(this, "OnMouse", x, y, mouse_action); }
+    static bool OnMouse_static(inherited* ptr, float x, float y, EUIMessages mouse_action) { return ptr->self_type::inherited::OnMouse(x, y, mouse_action); }
+
     virtual void Update() { luabind::call_member<void>(this, "Update"); }
     static void Update_static(inherited* ptr) { ptr->self_type::inherited::Update(); }
 

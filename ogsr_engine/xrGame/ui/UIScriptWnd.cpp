@@ -57,6 +57,8 @@ void CUIDialogWndEx::AddCallback(LPCSTR control_id, s16 event, const luabind::fu
 }
 
 bool CUIDialogWndEx::OnKeyboard(int dik, EUIMessages keyboard_action) { return inherited::OnKeyboard(dik, keyboard_action); }
+bool CUIDialogWndEx::OnKeyboardHold(int dik) { return inherited::OnKeyboardHold(dik); }
+bool CUIDialogWndEx::OnMouse(float x, float y, EUIMessages mouse_action) { return inherited::OnMouse(x, y, mouse_action); }
 void CUIDialogWndEx::Update() { inherited::Update(); }
 
 void CUIDialogWndEx::ClearCallbacks()
