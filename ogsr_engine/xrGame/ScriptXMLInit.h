@@ -71,6 +71,7 @@ public:
     LPCSTR ReadAttrib(LPCSTR path, LPCSTR attrib, LPCSTR default_str_val = "");
     int ReadAttribInt(LPCSTR path, LPCSTR attrib, int default_int_val = 0);
     float ReadAttribFlt(LPCSTR path, LPCSTR attrib, float default_flt_val = 0.0f);
+    bool HasNode(LPCSTR path);
 
 protected:
     CUIXml m_xml;
