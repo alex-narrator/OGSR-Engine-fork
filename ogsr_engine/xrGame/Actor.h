@@ -178,7 +178,6 @@ public:
     virtual void Hit(SHit* pHDS);
     virtual void PHHit(SHit& H);
     virtual void HitSignal(float P, Fvector& vLocalDir, CObject* who, s16 element, int type);
-    void HitMark(SHit* pHDS);
 
     virtual float GetMass();
     virtual float GetCarryWeight() const;

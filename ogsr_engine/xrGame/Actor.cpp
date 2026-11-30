@@ -375,74 +375,10 @@ void CActor::Hit(SHit* pHDS)
             mstate_wishful &= ~mcSprint;
     }
 
-    HitMark(&HDS);
-
     if (!GodMode())
     {
         HDS.power *= (1.f - GetArtefactsProtection(pHDS->hit_type));
         inherited::Hit(&HDS);
-    }
-}
-
-void CActor::HitMark(SHit* pHDS)
-{
-    // hit marker
-    if ((pHDS->type() == ALife::eHitTypeFireWound || pHDS->type() == ALife::eHitTypeWound_2) && g_Alive() && Local() && (Level().CurrentEntity() == this))
-    {
-        {
-            CEffectorCam* ce = Cameras().GetCamEffector((ECamEffectorType)effFireHit);
-            if (!ce)
-            {
-                int id = -1;
-                Fvector cam_pos, cam_dir, cam_norm, hit_dir{pHDS->direction()};
-                cam_Active()->Get(cam_pos, cam_dir, cam_norm);
-                cam_dir.normalize_safe();
-                hit_dir.normalize_safe();
-
-                float ang_diff = angle_difference(cam_dir.getH(), hit_dir.getH());
-                Fvector cp{};
-                cp.crossproduct(cam_dir, hit_dir);
-                bool bUp = (cp.y > 0.0f);
-
-                Fvector cross{};
-                cross.crossproduct(cam_dir, hit_dir);
-                VERIFY(ang_diff >= 0.0f && ang_diff <= PI);
-
-                float _s1 = PI_DIV_8;
-                float _s2 = _s1 + PI_DIV_4;
-                float _s3 = _s2 + PI_DIV_4;
-                float _s4 = _s3 + PI_DIV_4;
-
-                if (ang_diff <= _s1)
-                {
-                    id = 2;
-                }
-                else if (ang_diff > _s1 && ang_diff <= _s2)
-                {
-                    id = (bUp) ? 5 : 7;
-                }
-                else if (ang_diff > _s2 && ang_diff <= _s3)
-                {
-                    id = (bUp) ? 3 : 1;
-                }
-                else if (ang_diff > _s3 && ang_diff <= _s4)
-                {
-                    id = (bUp) ? 4 : 6;
-                }
-                else if (ang_diff > _s4)
-                {
-                    id = 0;
-                }
-                else
-                {
-                    VERIFY(0);
-                }
-
-                string64 sect_name;
-                sprintf_s(sect_name, "effector_fire_hit_%d", id);
-                AddEffector(this, effFireHit, sect_name, pHDS->damage() / 100.0f);
-            }
-        }
     }
 }
 
