@@ -17,7 +17,6 @@
 #include "xrServer.h"
 #include "xrServer_Objects_ALife_Monsters.h"
 #include "alife_registry_wrappers.h"
-#include "map_manager.h"
 #include "ui/UITalkWnd.h"
 #include "game_object_space.h"
 #include "script_callback_ex.h"
@@ -201,48 +200,10 @@ void CActor::StartTalk(CInventoryOwner* talk_partner, bool)
 
     CInventoryOwner::StartTalk(talk_partner);
 }
-/*
-void CActor::UpdateContact		(u16 contact_id)
-{
-    if(ID() == contact_id) return;
 
-    TALK_CONTACT_VECTOR& contacts = contacts_registry->registry().objects();
-    for(TALK_CONTACT_VECTOR_IT it = contacts.begin(); contacts.end() != it; ++it)
-        if((*it).id == contact_id) break;
+void CActor::NewPdaContact(CInventoryOwner* pInvOwner) { callback(GameObject::eOnPDAContactAdd)(pInvOwner->object_id()); }
 
-    if(contacts.end() == it)
-    {
-        TALK_CONTACT_DATA contact_data(contact_id, Level().GetGameTime());
-        contacts.push_back(contact_data);
-    }
-    else
-    {
-        (*it).time = Level().GetGameTime();
-    }
-}
-*/
-void CActor::NewPdaContact(CInventoryOwner* pInvOwner)
-{
-    Level().MapManager().AddRelationLocation(pInvOwner);
-
-    callback(GameObject::eOnPDAContactAdd)(pInvOwner->object_id());
-}
-
-void CActor::LostPdaContact(CInventoryOwner* pInvOwner)
-{
-    CGameObject* GO = smart_cast<CGameObject*>(pInvOwner);
-    if (GO)
-    {
-        for (int t = ALife::eRelationTypeFriend; t < ALife::eRelationTypeLast; ++t)
-        {
-            ALife::ERelationType tt = (ALife::ERelationType)t;
-            Level().MapManager().RemoveMapLocation(RELATION_REGISTRY().GetSpotName(tt), GO->ID());
-        }
-        Level().MapManager().RemoveMapLocation("deadbody_location", GO->ID());
-    };
-
-    callback(GameObject::eOnPDAContactRemove)(pInvOwner->object_id());
-}
+void CActor::LostPdaContact(CInventoryOwner* pInvOwner) { callback(GameObject::eOnPDAContactRemove)(pInvOwner->object_id()); }
 
 bool CActor::OnDialogSoundHandlerStart(CInventoryOwner* inv_owner, LPCSTR phrase)
 {

@@ -1618,9 +1618,6 @@
     <Filter Include="Core\Client\Objects\zones\SmartZone">
       <UniqueIdentifier>{633ed760-1e4c-42ae-bdd8-80043420b59a}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Core\Client\Objects\map">
-      <UniqueIdentifier>{923f2b28-09bd-4a13-bb8b-f33e3bf1f7e3}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Core\Client\Objects\vehicles">
       <UniqueIdentifier>{b2d5e6c2-9543-45f5-aaca-a36c95344ea9}</UniqueIdentifier>
     </Filter>
@@ -1870,9 +1867,6 @@
     <Filter Include="AI\AScript\ScriptClasses\UI\Common\PdaWnd">
       <UniqueIdentifier>{00bb034a-c463-4e1b-873e-355cf0c5f96d}</UniqueIdentifier>
     </Filter>
-    <Filter Include="AI\AScript\ScriptClasses\UI\Common\MapWnd">
-      <UniqueIdentifier>{5fcebdad-3341-4173-929e-6155da95c9db}</UniqueIdentifier>
-    </Filter>
     <Filter Include="AI\AScript\ScriptClasses\UI\Common\TalkWnd">
       <UniqueIdentifier>{9e2f6e22-a582-42f9-8a2f-1941a0b49b94}</UniqueIdentifier>
     </Filter>
@@ -2007,9 +2001,6 @@
     </Filter>
     <Filter Include="AI\AScript\ScriptClasses\UI\Multiplayer\HUD">
       <UniqueIdentifier>{04f5d54f-996b-44aa-b57c-5186a7aabbef}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="AI\AScript\ScriptClasses\UI\Multiplayer\HUD\GameLog">
-      <UniqueIdentifier>{128f13c7-9389-4810-baba-11427efe458a}</UniqueIdentifier>
     </Filter>
     <Filter Include="AI\AScript\ScriptClasses\UI\Cursor">
       <UniqueIdentifier>{479680b7-df9c-4659-98c7-a8ee4523f7f7}</UniqueIdentifier>
@@ -4563,12 +4554,6 @@
     <ClInclude Include="PDA.h">
       <Filter>Core\Client\Objects\items &amp; weapons\PDA &amp; information</Filter>
     </ClInclude>
-    <ClInclude Include="pda_space.h">
-      <Filter>Core\Client\Objects\items &amp; weapons\PDA &amp; information</Filter>
-    </ClInclude>
-    <ClInclude Include="PdaMsg.h">
-      <Filter>Core\Client\Objects\items &amp; weapons\PDA &amp; information</Filter>
-    </ClInclude>
     <ClInclude Include="antirad.h">
       <Filter>Core\Client\Objects\items &amp; weapons\Food &amp; Drugs</Filter>
     </ClInclude>
@@ -4664,15 +4649,6 @@
     </ClInclude>
     <ClInclude Include="smart_zone.h">
       <Filter>Core\Client\Objects\zones\SmartZone</Filter>
-    </ClInclude>
-    <ClInclude Include="map_location.h">
-      <Filter>Core\Client\Objects\map</Filter>
-    </ClInclude>
-    <ClInclude Include="map_location_defs.h">
-      <Filter>Core\Client\Objects\map</Filter>
-    </ClInclude>
-    <ClInclude Include="map_manager.h">
-      <Filter>Core\Client\Objects\map</Filter>
     </ClInclude>
     <ClInclude Include="Car.h">
       <Filter>Core\Client\Objects\vehicles\Car</Filter>
@@ -5151,24 +5127,6 @@
     <ClInclude Include="ui\UIPdaWnd.h">
       <Filter>AI\AScript\ScriptClasses\UI\Common\PdaWnd</Filter>
     </ClInclude>
-    <ClInclude Include="ui\map_hint.h">
-      <Filter>AI\AScript\ScriptClasses\UI\Common\MapWnd</Filter>
-    </ClInclude>
-    <ClInclude Include="map_spot.h">
-      <Filter>AI\AScript\ScriptClasses\UI\Common\MapWnd</Filter>
-    </ClInclude>
-    <ClInclude Include="ui\UIMap.h">
-      <Filter>AI\AScript\ScriptClasses\UI\Common\MapWnd</Filter>
-    </ClInclude>
-    <ClInclude Include="ui\UIMapWnd.h">
-      <Filter>AI\AScript\ScriptClasses\UI\Common\MapWnd</Filter>
-    </ClInclude>
-    <ClInclude Include="ui\UIMapWndActions.h">
-      <Filter>AI\AScript\ScriptClasses\UI\Common\MapWnd</Filter>
-    </ClInclude>
-    <ClInclude Include="ui\UIMapWndActionsSpace.h">
-      <Filter>AI\AScript\ScriptClasses\UI\Common\MapWnd</Filter>
-    </ClInclude>
     <ClInclude Include="ui\UITalkDialogWnd.h">
       <Filter>AI\AScript\ScriptClasses\UI\Common\TalkWnd</Filter>
     </ClInclude>
@@ -5176,9 +5134,6 @@
       <Filter>AI\AScript\ScriptClasses\UI\Common\TalkWnd</Filter>
     </ClInclude>
     <ClInclude Include="ui\UIMainIngameWnd.h">
-      <Filter>AI\AScript\ScriptClasses\UI\Common\MainIngame</Filter>
-    </ClInclude>
-    <ClInclude Include="ui\UIPdaMsgListItem.h">
       <Filter>AI\AScript\ScriptClasses\UI\Common\MainIngame</Filter>
     </ClInclude>
     <ClInclude Include="ui\UIColorAnimatorWrapper.h">
@@ -5391,9 +5346,6 @@
     <ClInclude Include="ContextMenu.h">
       <Filter>AI\AScript\ScriptClasses\UI\HUD</Filter>
     </ClInclude>
-    <ClInclude Include="HitMarker.h">
-      <Filter>AI\AScript\ScriptClasses\UI\HUD</Filter>
-    </ClInclude>
     <ClInclude Include="HUDManager.h">
       <Filter>AI\AScript\ScriptClasses\UI\HUD</Filter>
     </ClInclude>
@@ -5402,9 +5354,6 @@
     </ClInclude>
     <ClInclude Include="UIGameSP.h">
       <Filter>AI\AScript\ScriptClasses\UI\GameTypes\Single</Filter>
-    </ClInclude>
-    <ClInclude Include="ui\UIGameLog.h">
-      <Filter>AI\AScript\ScriptClasses\UI\Multiplayer\HUD\GameLog</Filter>
     </ClInclude>
     <ClInclude Include="HUDTarget.h">
       <Filter>AI\AScript\ScriptClasses\UI\Cursor</Filter>
@@ -7672,12 +7621,6 @@
     <ClCompile Include="NoGravityZone.cpp">
       <Filter>Core\Client\Objects\zones\NoGravityZone</Filter>
     </ClCompile>
-    <ClCompile Include="map_location.cpp">
-      <Filter>Core\Client\Objects\map</Filter>
-    </ClCompile>
-    <ClCompile Include="map_manager.cpp">
-      <Filter>Core\Client\Objects\map</Filter>
-    </ClCompile>
     <ClCompile Include="Car.cpp">
       <Filter>Core\Client\Objects\vehicles\Car</Filter>
     </ClCompile>
@@ -8131,21 +8074,6 @@
     <ClCompile Include="ui\UIPdaWnd.cpp">
       <Filter>AI\AScript\ScriptClasses\UI\Common\PdaWnd</Filter>
     </ClCompile>
-    <ClCompile Include="ui\map_hint.cpp">
-      <Filter>AI\AScript\ScriptClasses\UI\Common\MapWnd</Filter>
-    </ClCompile>
-    <ClCompile Include="map_spot.cpp">
-      <Filter>AI\AScript\ScriptClasses\UI\Common\MapWnd</Filter>
-    </ClCompile>
-    <ClCompile Include="ui\UIMap.cpp">
-      <Filter>AI\AScript\ScriptClasses\UI\Common\MapWnd</Filter>
-    </ClCompile>
-    <ClCompile Include="ui\UIMapWnd.cpp">
-      <Filter>AI\AScript\ScriptClasses\UI\Common\MapWnd</Filter>
-    </ClCompile>
-    <ClCompile Include="ui\UIMapWndActions.cpp">
-      <Filter>AI\AScript\ScriptClasses\UI\Common\MapWnd</Filter>
-    </ClCompile>
     <ClCompile Include="ui\UITalkDialogWnd.cpp">
       <Filter>AI\AScript\ScriptClasses\UI\Common\TalkWnd</Filter>
     </ClCompile>
@@ -8153,9 +8081,6 @@
       <Filter>AI\AScript\ScriptClasses\UI\Common\TalkWnd</Filter>
     </ClCompile>
     <ClCompile Include="ui\UIMainIngameWnd.cpp">
-      <Filter>AI\AScript\ScriptClasses\UI\Common\MainIngame</Filter>
-    </ClCompile>
-    <ClCompile Include="ui\UIPdaMsgListItem.cpp">
       <Filter>AI\AScript\ScriptClasses\UI\Common\MainIngame</Filter>
     </ClCompile>
     <ClCompile Include="ui\UIColorAnimatorWrapper.cpp">
@@ -8371,9 +8296,6 @@
     <ClCompile Include="ui\UIListItemEx.cpp">
       <Filter>AI\AScript\ScriptClasses\UI\UIWindows\ListBox\Ex</Filter>
     </ClCompile>
-    <ClCompile Include="HitMarker.cpp">
-      <Filter>AI\AScript\ScriptClasses\UI\HUD</Filter>
-    </ClCompile>
     <ClCompile Include="HUDManager.cpp">
       <Filter>AI\AScript\ScriptClasses\UI\HUD</Filter>
     </ClCompile>
@@ -8385,9 +8307,6 @@
     </ClCompile>
     <ClCompile Include="UIGameSP.cpp">
       <Filter>AI\AScript\ScriptClasses\UI\GameTypes\Single</Filter>
-    </ClCompile>
-    <ClCompile Include="ui\UIGameLog.cpp">
-      <Filter>AI\AScript\ScriptClasses\UI\Multiplayer\HUD\GameLog</Filter>
     </ClCompile>
     <ClCompile Include="HUDTarget.cpp">
       <Filter>AI\AScript\ScriptClasses\UI\Cursor</Filter>

@@ -4,7 +4,7 @@
 
 #pragma once
 
-#include "UIGameLog.h"
+#include "UIWindow.h"
 
 #include "../alife_space.h"
 

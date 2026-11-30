@@ -21,7 +21,6 @@
 
 #include "actor_anim_defs.h"
 
-#include "map_manager.h"
 #include "HUDManager.h"
 #include "GameTaskManager.h"
 #include "holder_custom.h"
@@ -173,9 +172,6 @@ BOOL CActor::net_Spawn(CSE_Abstract* DC)
     m_s16LastHittedElement = -1;
     m_bWasHitted = false;
 
-    Level().MapManager().AddMapLocation("actor_location", ID());
-    Level().MapManager().AddMapLocation("actor_location_p", ID());
-
     m_game_task_manager = xr_new<CGameTaskManager>();
     GameTaskManager().initialize(ID());
 
@@ -197,8 +193,6 @@ void CActor::net_Destroy()
         Level().client_spawn_manager().remove(m_holder_id, ID());
 
     delete_data(m_game_task_manager);
-
-    Level().MapManager().RemoveMapLocationByObjectID(ID());
 
 #pragma todo("Dima to MadMax : do not comment inventory owner net_Destroy!!!")
     CInventoryOwner::net_Destroy();

@@ -28,7 +28,6 @@
 #include "level_graph.h"
 #include "mt_config.h"
 #include "phcommander.h"
-#include "map_manager.h"
 #include "../xr_3da/cameramanager.h"
 #include "level_sounds.h"
 #include "car.h"
@@ -92,8 +91,6 @@ CLevel::CLevel()
     eEntitySpawn = Engine.Event.Handler_Attach("LEVEL:spawn", this);
 
     m_pBulletManager = xr_new<CBulletManager>();
-
-    m_map_manager = xr_new<CMapManager>();
 
     physics_step_time_callback = (PhysicsStepTimeCallback*)&PhisStepsCallback;
     m_seniority_hierarchy_holder = xr_new<CSeniorityHierarchyHolder>();
@@ -194,7 +191,6 @@ CLevel::~CLevel()
     xr_delete(m_level_debug);
 #endif
     //-----------------------------------------------------------
-    xr_delete(m_map_manager);
     //	xr_delete					(m_pFogOfWarMngr);
     //-----------------------------------------------------------
 
@@ -386,7 +382,6 @@ void CLevel::OnFrame()
 
     ProcessGameEvents();
 
-    MapManager().Update();
     // Inherited update
     inherited::OnFrame();
 

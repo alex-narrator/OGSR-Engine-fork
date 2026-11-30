@@ -8,7 +8,6 @@
 #include "Missile.h"
 #include "inventory.h"
 #include "weapon.h"
-#include "map_manager.h"
 #include "level.h"
 #include "CharacterPhysicsSupport.h"
 #include "EffectorShot.h"
@@ -112,42 +111,6 @@ void CActor::SetWeaponHideState(u32 State, bool bSet, bool now)
 {
     if (g_Alive() && this == Level().CurrentControlEntity())
         this->inventory().SetSlotsBlocked(State, bSet, now);
-}
-
-constexpr auto ENEMY_HIT_SPOT = "mp_hit_sector_location";
-BOOL g_bShowHitSectors = TRUE;
-
-void CActor::HitSector(CObject* who, CObject* weapon)
-{
-    if (!g_bShowHitSectors)
-        return;
-    if (!g_Alive())
-        return;
-
-    bool bShowHitSector = true;
-
-    CEntityAlive* pEntityAlive = smart_cast<CEntityAlive*>(who);
-
-    if (!pEntityAlive || this == who)
-        bShowHitSector = false;
-
-    if (weapon)
-    {
-        CWeapon* pWeapon = smart_cast<CWeapon*>(weapon);
-        if (pWeapon)
-        {
-            if (pWeapon->IsAddonAttached(eSilencer))
-            {
-                bShowHitSector = false;
-                if (pWeapon->IsAddonAttached(eLauncher))
-                {}
-            }
-        }
-    }
-
-    if (!bShowHitSector)
-        return;
-    Level().MapManager().AddMapLocation(ENEMY_HIT_SPOT, who->ID());
 }
 
 void CActor::on_weapon_shot_start(CWeapon* weapon)

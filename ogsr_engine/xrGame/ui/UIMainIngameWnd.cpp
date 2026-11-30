@@ -3,7 +3,8 @@
 #include "UIMainIngameWnd.h"
 
 #include <dinput.h>
-#include "../HUDManager.h"
+#include "HUDManager.h"
+#include "Level.h"
 
 #include "../xr_3da/xr_input.h"
 

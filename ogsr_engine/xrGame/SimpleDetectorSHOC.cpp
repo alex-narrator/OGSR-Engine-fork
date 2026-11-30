@@ -5,7 +5,6 @@
 #include "artifact.h"
 #include "inventory.h"
 #include "level.h"
-#include "map_manager.h"
 #include "cameraEffector.h"
 #include "actor.h"
 #include "ai_sounds.h"
@@ -156,13 +155,11 @@ void CCustomDetectorSHOC::UpdateCL()
         {
             if (pZone->IsEnabled())
             {
-                if (!Level().MapManager().HasMapLocation(*zone_type.zone_map_location, pZone->ID()))
-                    Level().MapManager().AddMapLocation(*zone_type.zone_map_location, pZone->ID());
+
             }
             else
             {
-                if (Level().MapManager().HasMapLocation(*zone_type.zone_map_location, pZone->ID()))
-                    Level().MapManager().RemoveMapLocation(*zone_type.zone_map_location, pZone->ID());
+
             }
         }
 
@@ -284,13 +281,11 @@ void CCustomDetectorSHOC::AddRemoveMapSpot(CCustomZone* pZone, bool bAdd)
     {
         if (bAdd && pZone->IsEnabled())
         {
-            if (!Level().MapManager().HasMapLocation(*zone_type.zone_map_location, pZone->ID()))
-                Level().MapManager().AddMapLocation(*zone_type.zone_map_location, pZone->ID());
+
         }
         else 
         {
-            if (Level().MapManager().HasMapLocation(*zone_type.zone_map_location, pZone->ID()))
-                Level().MapManager().RemoveMapLocation(*zone_type.zone_map_location, pZone->ID());
+
         }
     }
 }

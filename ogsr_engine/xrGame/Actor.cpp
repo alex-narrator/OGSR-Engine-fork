@@ -51,8 +51,6 @@
 #include "CharacterPhysicsSupport.h"
 #include "material_manager.h"
 #include "IColisiondamageInfo.h"
-#include "ui/UIMainIngameWnd.h"
-#include "map_manager.h"
 #include "GameTaskManager.h"
 #include "actor_memory.h"
 #include "Script_Game_Object.h"
@@ -370,13 +368,6 @@ void CActor::Hit(SHit* pHDS)
     hit_slowmo = conditions().HitSlowmo(pHDS);
 
     //---------------------------------------------------------------
-    if (Level().CurrentViewEntity() == this && HDS.hit_type == ALife::eHitTypeFireWound)
-    {
-        CObject* pLastHitter = Level().Objects.net_Find(m_iLastHitterID);
-        CObject* pLastHittingWeapon = Level().Objects.net_Find(m_iLastHittingWeaponID);
-        HitSector(pLastHitter, pLastHittingWeapon);
-    };
-
     if ((mstate_real & mcSprint) && Level().CurrentControlEntity() == this && conditions().DisableSprint(pHDS))
     {
         bool const is_special_burn_hit_2_self = (pHDS->who == this) && (pHDS->boneID == BI_NONE) && (pHDS->hit_type == ALife::eHitTypeBurn);
@@ -398,8 +389,6 @@ void CActor::HitMark(SHit* pHDS)
     // hit marker
     if ((pHDS->type() == ALife::eHitTypeFireWound || pHDS->type() == ALife::eHitTypeWound_2) && g_Alive() && Local() && (Level().CurrentEntity() == this))
     {
-        /*HUD().Hit(0, pHDS->damage(), pHDS->direction());*/
-
         {
             CEffectorCam* ce = Cameras().GetCamEffector((ECamEffectorType)effFireHit);
             if (!ce)

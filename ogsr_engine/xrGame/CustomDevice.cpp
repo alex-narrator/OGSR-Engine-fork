@@ -3,7 +3,6 @@
 #include "HUDManager.h"
 #include "Inventory.h"
 #include "Level.h"
-#include "map_manager.h"
 #include "ActorEffector.h"
 #include "Actor.h"
 #include "player_hud.h"

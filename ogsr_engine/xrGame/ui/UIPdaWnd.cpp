@@ -2,100 +2,25 @@
 #include "UIPdaWnd.h"
 #include "../Pda.h"
 
-#include "xrUIXmlParser.h"
-#include "UIXmlInit.h"
 #include "UIInventoryUtilities.h"
 
 #include "../HUDManager.h"
-#include "../level.h"
-#include "../game_cl_base.h"
 
-#include "UIStatic.h"
-#include "UIFrameWindow.h"
-#include "UITabControl.h"
-//#include "UIPdaCommunication.h"
-#include "UIMapWnd.h"
-#include "UIFrameLineWnd.h"
-#include "../object_broker.h"
-#include "UIMainIngameWnd.h"
-#include "UITabButton.h"
 #include "../actor.h"
 #include "player_hud.h"
 #include "../../xr_3da/XR_IOConsole.h"
 #include "inventory.h"
 #include "UIScriptWnd.h"
 
-constexpr auto PDA_XML = "pda.xml";
-
 CUIPdaWnd::CUIPdaWnd()
 {
     last_cursor_pos.set(UI_BASE_WIDTH / 2.f, UI_BASE_HEIGHT / 2.f);
-
     Init();
-}
-
-CUIPdaWnd::~CUIPdaWnd()
-{
-    delete_data(UIMapWnd);
 }
 
 //////////////////////////////////////////////////////////////////////////
 
-void CUIPdaWnd::Init()
-{
-    CUIXml uiXml;
-    bool xml_result = uiXml.Init(CONFIG_PATH, UI_PATH, PDA_XML);
-    R_ASSERT3(xml_result, "xml file not found", PDA_XML);
-
-    CUIXmlInit xml_init;
-
-    m_pActiveDialog = NULL;
-
-    xml_init.InitWindow(uiXml, "main", 0, this);
-
-    UIMainPdaFrame = xr_new<CUIStatic>();
-    UIMainPdaFrame->SetAutoDelete(true);
-    AttachChild(UIMainPdaFrame);
-    xml_init.InitStatic(uiXml, "background_static", 0, UIMainPdaFrame);
-
-    //Элементы автоматического добавления
-    xml_init.InitAutoStatic(uiXml, "auto_static", this);
-
-    // Main buttons background
-    UIMainButtonsBackground = xr_new<CUIFrameLineWnd>();
-    UIMainButtonsBackground->SetAutoDelete(true);
-    UIMainPdaFrame->AttachChild(UIMainButtonsBackground);
-    xml_init.InitFrameLine(uiXml, "mbbackground_frame_line", 0, UIMainButtonsBackground);
-
-    // Oкно карты
-    UIMapWnd = xr_new<CUIMapWnd>();
-    UIMapWnd->Init("pda_map.xml", "map_wnd");
-
-    // Tab control
-    UITabControl = xr_new<CUITabControl>();
-    UITabControl->SetAutoDelete(true);
-    UIMainPdaFrame->AttachChild(UITabControl);
-    xml_init.InitTabControl(uiXml, "tab", 0, UITabControl);
-    UITabControl->SetMessageTarget(this);
-
-    m_pActiveSection = u16(-1);
-}
-
-void CUIPdaWnd::SendMessage(CUIWindow* pWnd, s16 msg, void* pData)
-{
-    if (pWnd == UITabControl)
-    {
-        if (TAB_CHANGED == msg)
-        {
-            SetActiveSubdialog((u16)UITabControl->GetActiveIndex());
-        }
-    }
-    else
-    {
-        if (m_pActiveDialog)
-            m_pActiveDialog->SendMessage(pWnd, msg, pData);
-    }
-}
+void CUIPdaWnd::Init() { CUIWindow::Init(0, 0, UI_BASE_WIDTH, UI_BASE_HEIGHT); }
 
 bool CUIPdaWnd::OnMouse(float x, float y, EUIMessages mouse_action)
 {
@@ -125,7 +50,6 @@ bool CUIPdaWnd::OnMouse(float x, float y, EUIMessages mouse_action)
     case WINDOW_RBUTTON_DOWN:
         if (auto pda = Actor()->GetPDA(); pda && pda->Is3DPDA() && psActorFlags.test(AF_3D_PDA))
         {
-            /*pda->m_bZoomed = false;*/
             pda->OnZoomOut();
             HUD().GetUI()->SetMainInputReceiver(nullptr, false);
             return true;
@@ -231,54 +155,6 @@ void CUIPdaWnd::Hide()
 {
     inherited::Hide();
     InventoryUtilities::SendInfoToActor("ui_pda_hide");
-    if (m_pActiveDialog)
-    {
-        m_pActiveDialog->Show(false);
-        m_pActiveDialog = smart_cast<CUIWindow*>(UIMapWnd); // hack for script window
-        m_pActiveSection = u16(-1);
-    }
-}
-
-void CUIPdaWnd::SetActiveSubdialog(u16 section)
-{
-    if (m_pActiveSection == section)
-        return;
-
-    if (m_pActiveDialog)
-    {
-        if (UIMainPdaFrame->IsChild(m_pActiveDialog))
-            UIMainPdaFrame->DetachChild(m_pActiveDialog);
-        m_pActiveDialog->Show(false);
-    }
-
-    switch (section)
-    {
-    case 0:
-        m_pActiveDialog = smart_cast<CUIWindow*>(UIMapWnd);
-        break;
-    default: // Msg("not registered button identifier [%d]", UITabControl->GetActiveIndex());
-        if (const char* callback = READ_IF_EXISTS(pSettings, r_string, "engine_callbacks", "on_pda_custom_tab", nullptr))
-        {
-            if (luabind::functor<CUIDialogWndEx*> lua_function; ai().script_engine().functor(callback, lua_function))
-            {
-                CUIDialogWndEx* res = lua_function(section);
-                if (res)
-                    m_pActiveDialog = smart_cast<CUIWindow*>(res);
-            }
-        }
-    }
-
-    if (m_pActiveDialog)
-    {
-        if (!UIMainPdaFrame->IsChild(m_pActiveDialog))
-            UIMainPdaFrame->AttachChild(m_pActiveDialog);
-        m_pActiveDialog->Show(true);
-
-        if (UITabControl->GetActiveIndex() != section)
-            UITabControl->SetNewActiveTab(section);
-
-        m_pActiveSection = section;
-    }
 }
 
 void CUIPdaWnd::Draw()
@@ -289,13 +165,6 @@ void CUIPdaWnd::Draw()
     last_frame = Device.dwFrame;
 
     inherited::Draw();
-}
-
-void CUIPdaWnd::Reset()
-{
-    inherited::Reset();
-    if (UIMapWnd)
-        UIMapWnd->Reset();
 }
 
 bool CUIPdaWnd::OnKeyboard(int dik, EUIMessages keyboard_action)

@@ -419,9 +419,7 @@ bool CWeaponAmmo::UsefulForReload() const
 
     bool useful{true};
     if (const char* callback = READ_IF_EXISTS(pSettings, r_string, "engine_callbacks", "is_ammo_for_reload", nullptr))
-    {
         if (luabind::functor<bool> lua_function; ai().script_engine().functor(callback, lua_function))
             useful = lua_function(lua_game_object());
-    }
     return useful;
 };

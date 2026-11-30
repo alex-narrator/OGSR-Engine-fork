@@ -60,7 +60,6 @@ public:
     shared_str map_hint;
     shared_str map_location;
     u16 object_id;
-    CMapLocation* LinkedMapLocation();
     ETaskState TaskState() { return task_state; };
     ETaskState UpdateState();
 
@@ -89,6 +88,7 @@ public:
     int GetIDX_script() { return idx; };
     void SetMapHint_script(LPCSTR _str);
     void SetMapLocation_script(LPCSTR _str);
+    LPCSTR GetMapHint_script() { return map_hint.c_str(); };
     LPCSTR GetMapLocation_script() { return map_location.c_str(); };
     void SetObjectID_script(u16 id);
     u16 GetObjectID_script() const { return object_id; };
@@ -128,7 +128,6 @@ public:
     CGameTask(const TASK_ID& id);
     CGameTask();
 
-    bool HasLinkedMapLocations();
     bool HasInProgressObjective();
 
     SGameTaskObjective& Objective(int objectice_id) { return m_Objectives.at(objectice_id); }

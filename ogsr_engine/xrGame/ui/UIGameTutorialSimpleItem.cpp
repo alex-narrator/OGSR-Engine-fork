@@ -223,7 +223,9 @@ void CUISequenceSimpleItem::Start()
 
                 if (ec == std::errc() && ptr == pda_sec.data() + pda_sec.size())
                 {
-                    ui_game_sp->PdaMenu->SetActiveSubdialog(tab_num);
+                    if (const char* callback = READ_IF_EXISTS(pSettings, r_string, "engine_callbacks", "on_tutorial_pda_tab", nullptr))
+                        if (luabind::functor<int> lua_function; ai().script_engine().functor(callback, lua_function))
+                            lua_function(tab_num);
                     bShowPda = true;
                 }
             }

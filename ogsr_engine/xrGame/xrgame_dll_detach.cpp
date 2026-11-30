@@ -54,7 +54,6 @@ void init_game_globals()
 }
 
 extern CUIXml* g_gameTaskXml;
-extern CUIXml* g_uiSpotXml;
 
 void clean_game_globals()
 {
@@ -111,7 +110,6 @@ void clean_game_globals()
     dump_list_sublines();
     clean_wnd_rects();
     xr_delete(g_gameTaskXml);
-    xr_delete(g_uiSpotXml);
     dump_list_xmls();
     DestroyUIGeom();
 }

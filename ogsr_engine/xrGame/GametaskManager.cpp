@@ -4,8 +4,6 @@
 #include "ui/xrUIXmlParser.h"
 #include "GameTask.h"
 #include "Level.h"
-#include "map_manager.h"
-#include "map_location.h"
 #include "HUDManager.h"
 #include "actor.h"
 #include "ui/UIPDAWnd.h"
@@ -79,15 +77,6 @@ CGameTask* CGameTaskManager::GiveGameTaskToActor(CGameTask* t, u32 timeToComplet
                 article_vector.emplace_back(obj->article_id, Level().GetGameTime(), article.data()->articleType);
             }
         }
-
-        if (obj->object_id != u16(-1) && obj->map_location.size() && obj->def_location_enabled)
-        {
-            CMapLocation* ml = Level().MapManager().AddMapLocation(obj->map_location, obj->object_id);
-            if (obj->map_hint.size())
-                ml->SetHint(obj->map_hint);
-            ml->DisablePointer();
-            ml->SetSerializable(true);
-        }
     }
     CGameTask* _at = ActiveTask();
     if (!_at || (_at->m_priority > t->m_priority))
@@ -109,15 +98,15 @@ void CGameTaskManager::SetTaskState(CGameTask* t, u16 objective_num, ETaskState 
 
     bool isRoot = (objective_num == 0);
 
-    CMapLocation* ml = o->LinkedMapLocation();
+    /*CMapLocation* ml = o->LinkedMapLocation();*/
     bool bActive = ActiveObjective() == o;
 
-    if ((state == eTaskStateFail || state == eTaskStateCompleted || (state == eTaskStateSkiped)) && ml)
-    {
-        Level().MapManager().RemoveMapLocation(o->map_location, o->object_id);
-        o->map_location = NULL;
-        o->object_id = u16(-1);
-    }
+    //if ((state == eTaskStateFail || state == eTaskStateCompleted || (state == eTaskStateSkiped)) && ml)
+    //{
+    //    Level().MapManager().RemoveMapLocation(o->map_location, o->object_id);
+    //    o->map_location = NULL;
+    //    o->object_id = u16(-1);
+    //}
 
     o->SetTaskState(state);
 
@@ -147,23 +136,6 @@ void CGameTaskManager::SetTaskState(CGameTask* t, u16 objective_num, ETaskState 
         for (u16 i = 0; i < t->m_Objectives.size(); ++i)
             if (t->Objective(i).TaskState() == eTaskStateInProgress)
                 SetTaskState(t, i, state);
-    }
-    else if (state == eTaskStateCompleted && objective_num < (t->m_Objectives.size() - 1))
-    {
-        // enable hidden locations for next objective
-        SGameTaskObjective& obj = t->Objective(objective_num + 1);
-
-        if (!obj.def_location_enabled && obj.TaskState() == eTaskStateInProgress)
-        {
-            if (obj.object_id != u16(-1) && *obj.map_location)
-            {
-                CMapLocation* ml = Level().MapManager().AddMapLocation(obj.map_location, obj.object_id);
-                if (obj.map_hint.size())
-                    ml->SetHint(obj.map_hint);
-                ml->DisablePointer();
-                ml->SetSerializable(true);
-            }
-        }
     }
 
     if (isRoot && eTaskStateCompleted == state || eTaskStateFail == state || eTaskStateSkiped == state)
@@ -271,15 +243,6 @@ void CGameTaskManager::UpdateTasks()
             }
         }
     }
-
-    SGameTaskObjective* obj = ActiveObjective();
-    if (obj)
-    {
-        Level().MapManager().DisableAllPointers();
-        CMapLocation* ml = obj->LinkedMapLocation();
-        if (ml && !ml->PointerEnabled())
-            ml->EnablePointer();
-    }
 }
 
 CGameTask* CGameTaskManager::ActiveTask()
@@ -321,16 +284,7 @@ void CGameTaskManager::SetActiveTask(const TASK_ID& id, u16 idx, const bool safe
             Msg("!![%s - 3] g_active_task_objective_idx == 0", __FUNCTION__);
     }
 
-    Level().MapManager().DisableAllPointers();
     SGameTaskObjective* o = ActiveObjective();
-
-    if (o)
-    {
-        CMapLocation* ml = o->LinkedMapLocation();
-        if (ml)
-            ml->EnablePointer();
-    }
-
     Discord.Set_active_task_text(CStringTable().translate(o ? o->description : "st_no_active_task").c_str());
 }
 

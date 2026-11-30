@@ -1,14 +1,6 @@
 #pragma once
 
 #include "UIDialogWnd.h"
-#include "../encyclopedia_article_defs.h"
-
-class CInventoryOwner;
-class CUIFrameLineWnd;
-class CUIButton;
-class CUITabControl;
-class CUIStatic;
-class CUIMapWnd;
 
 class CUIPdaWnd : public CUIDialogWnd
 {
@@ -16,34 +8,13 @@ private:
     typedef CUIDialogWnd inherited;
 
 protected:
-    //элементы декоративного интерфейса
-    CUIFrameLineWnd* UIMainButtonsBackground;
-
-    // кнопки PDA
-    CUITabControl* UITabControl;
-
     bool m_mForceRenderUI{};
-
-protected:
-    // Бэкграунд
-    CUIStatic* UIMainPdaFrame{};
-
-    // Текущий активный диалог
-    CUIWindow* m_pActiveDialog{};
-
-public:
-    u16 m_pActiveSection{};
-    // Поддиалоги PDA
-    CUIMapWnd* UIMapWnd{};
-    virtual void Reset();
 
 public:
     CUIPdaWnd();
-    virtual ~CUIPdaWnd();
+    virtual ~CUIPdaWnd() {};
 
     virtual void Init();
-
-    virtual void SendMessage(CUIWindow* pWnd, s16 msg, void* pData = NULL);
 
     virtual void Draw();
     virtual void Show();
@@ -52,8 +23,6 @@ public:
     void MouseMovement(float x, float y);
     virtual bool OnKeyboard(int dik, EUIMessages keyboard_action) override;
 
-    void SetActiveSubdialog(u16 section);
-    int GetActiveSubdialog() { return m_pActiveSection; };
     virtual bool StopAnyMove() { return false; }
 
     Fvector2 last_cursor_pos{};

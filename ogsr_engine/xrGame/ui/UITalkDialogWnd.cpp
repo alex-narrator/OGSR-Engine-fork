@@ -131,10 +131,8 @@ void CUITalkDialogWnd::AddAnswer(LPCSTR SpeakerName, LPCSTR str, bool bActor)
     CUICharacterInfo& ci = bActor ? UICharacterInfoLeft : UICharacterInfoRight;
 
     if (const char* callback = READ_IF_EXISTS(pSettings, r_string, "engine_callbacks", "on_talk_answer_add", nullptr))
-    {
         if (luabind::functor<void> lua_function; ai().script_engine().functor(callback, lua_function))
             lua_function(ci.OwnerID(), str);
-    }
 }
 
 void CUITalkDialogWnd::AddIconedAnswer(LPCSTR text, LPCSTR texture_name, Frect texture_rect, LPCSTR templ_name)

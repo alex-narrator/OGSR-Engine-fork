@@ -1,7 +1,6 @@
 #pragma once
 
 #include "..\xr_3da\CustomHUD.h"
-//#include "HitMarker.h"
 #include "UI.h"
 
 class CHUDTarget;
@@ -46,7 +45,6 @@ class CHUDManager : public CCustomHUD
 
 private:
     CUI* pUI;
-    /*CHitMarker HitMarker;*/
     CHUDTarget* m_pHUDTarget;
     bool b_online;
 
@@ -74,7 +72,6 @@ public:
     //текущий предмет на который смотрит HUD
     collide::rq_result& GetCurrentRayQuery();
 
-    /*void SetHitmarkType(LPCSTR tex_name);*/
     virtual void OnScreenRatioChanged();
     virtual void OnDisconnected();
     virtual void OnConnected();

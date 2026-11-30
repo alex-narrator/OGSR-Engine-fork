@@ -17,7 +17,6 @@
 #include "game_cl_base.h"
 #include "ui/UIDialogWnd.h"
 #include "ui/UIPdaWnd.h"
-#include "ui/UIMapWnd.h"
 #include "date_time.h"
 #include "ai_space.h"
 #include "level_graph.h"
@@ -28,8 +27,6 @@
 #include "game_cl_single.h"
 #include "alife_simulator.h"
 #include "alife_time_manager.h"
-#include "map_manager.h"
-#include "map_location.h"
 #include "phworld.h"
 #include "../xrcdb/xr_collide_defs.h"
 #include "script_rq_result.h"
@@ -239,80 +236,7 @@ u32 vertex_in_direction(u32 level_vertex_id, Fvector direction, float max_distan
 
 Fvector vertex_position(u32 level_vertex_id) { return (ai().level_graph().vertex_position(level_vertex_id)); }
 
-void map_add_object_spot(u16 id, LPCSTR spot_type, LPCSTR text)
-{
-    CMapLocation* ml = Level().MapManager().AddMapLocation(spot_type, id);
-    if (text && xr_strlen(text))
-        ml->SetHint(text);
-}
-
-void map_add_object_spot_ser(u16 id, LPCSTR spot_type, LPCSTR text)
-{
-    CMapLocation* ml = Level().MapManager().AddMapLocation(spot_type, id);
-    if (text && xr_strlen(text))
-        ml->SetHint(text);
-
-    ml->SetSerializable(true);
-}
-
-#include "graph_engine.h"
-
-u16 map_add_user_spot_level_id(u8 level_id, Fvector position, LPCSTR spot_type, LPCSTR text)
-{
-    shared_str level_name = ai().game_graph().header().level((GameGraph::_LEVEL_ID)level_id).name();
-
-    CMapLocation* ml = Level().MapManager().AddUserLocation(spot_type, level_name, position);
-    if (xr_strlen(text))
-        ml->SetHint(text);
-
-    ml->SetSerializable(true);
-
-    return ml->ObjectID();
-}
-
-u16 map_add_user_spot_level_name(LPCSTR level_name, Fvector position, LPCSTR spot_type, LPCSTR text)
-{
-    CMapLocation* ml = Level().MapManager().AddUserLocation(spot_type, level_name, position);
-    if (xr_strlen(text))
-        ml->SetHint(text);
-
-    ml->SetSerializable(true);
-
-    return ml->ObjectID();
-}
-
-void map_change_spot_hint(u16 id, LPCSTR spot_type, LPCSTR text)
-{
-    CMapLocation* ml = Level().MapManager().GetMapLocation(spot_type, id);
-    if (!ml)
-        return;
-    ml->SetHint(text);
-}
-
-LPCSTR map_get_spot_hint(u16 id, LPCSTR spot_type)
-{
-    CMapLocation* ml = Level().MapManager().GetMapLocation(spot_type, id);
-    if (!ml)
-        return nullptr;
-    return ml->GetHint();
-}
-
-void map_change_spot_ser(u16 id, LPCSTR spot_type, BOOL v)
-{
-    CMapLocation* ml = Level().MapManager().GetMapLocation(spot_type, id);
-    if (!ml)
-        return;
-    ml->SetSerializable(!!v);
-}
-
-void prefetch_many_sounds( LPCSTR prefix ) {
-  Level().PrefetchManySoundsLater( prefix );
-}
-
-
-void map_remove_object_spot(u16 id, LPCSTR spot_type) { Level().MapManager().RemoveMapLocation(spot_type, id); }
-
-bool map_has_object_spot(u16 id, LPCSTR spot_type) { return !!Level().MapManager().HasMapLocation(spot_type, id); }
+void prefetch_many_sounds(LPCSTR prefix) { Level().PrefetchManySoundsLater(prefix); }
 
 bool patrol_path_exists(LPCSTR patrol_path) { return (!!ai().patrol_paths().path(patrol_path, true)); }
 
@@ -358,20 +282,6 @@ CUIWindow* GetPdaWindow()
     if (!pGameSP)
         return nullptr;
     return (CUIWindow*)pGameSP->PdaMenu;
-}
-
-void set_pda_map_target_spot(u16 id, LPCSTR spot_type, bool bZoomIn)
-{
-    CUIGameSP* pGameSP = smart_cast<CUIGameSP*>(HUD().GetUI()->UIGame());
-    if (!pGameSP)
-        return;
-    if (!pGameSP->PdaMenu)
-        return;
-    if (!pGameSP->PdaMenu->UIMapWnd)
-        return;
-    auto ml = Level().MapManager().GetMapLocation(spot_type, id);
-    if (ml)
-        pGameSP->PdaMenu->UIMapWnd->SetTargetMap(ml->LevelName(), ml->Position(), bZoomIn);
 }
 
 CUIWindow* GetUIChangeLevelWnd()
@@ -1057,10 +967,6 @@ void CLevel::script_register(lua_State* L)
 
             def("client_spawn_manager", &get_client_spawn_manager),
 
-            def("map_add_object_spot_ser", &map_add_object_spot_ser), def("map_add_object_spot", &map_add_object_spot), def("map_remove_object_spot", &map_remove_object_spot),
-            def("map_has_object_spot", &map_has_object_spot), def("map_change_spot_hint", &map_change_spot_hint), def("map_change_spot_ser", &map_change_spot_ser),
-            def("map_add_user_spot", &map_add_user_spot_level_id), def("map_add_user_spot", &map_add_user_spot_level_name), def("map_get_spot_hint", &map_get_spot_hint),
-
             def("start_stop_menu", &start_stop_menu), def("add_dialog_to_render", &add_dialog_to_render), def("remove_dialog_to_render", &remove_dialog_to_render),
             def("main_input_receiver", &main_input_receiver), def("hide_indicators", &hide_indicators), def("show_indicators", &show_indicators),
             def("game_indicators_shown", &game_indicators_shown), def("get_hud_flags", &get_hud_flags),
@@ -1102,8 +1008,6 @@ void CLevel::script_register(lua_State* L)
             def("get_talk_wnd", &GetTalkWindow), def("get_pda_wnd", &GetPdaWindow),
             def("get_second_talker", &GetSecondTalker),
             def("get_change_level_wnd", &GetUIChangeLevelWnd),
-
-            def("set_pda_map_target_spot", &set_pda_map_target_spot),
 
             def("ray_query", &PerformRayQuery),
 

@@ -549,9 +549,6 @@ void CPda::OnActiveItem()
     auto pGameSP = smart_cast<CUIGameSP*>(HUD().GetUI()->UIGame());
     pGameSP->ShowHidePda(true);
 
-    if (pGameSP->PdaMenu->m_pActiveSection == u16(-1))
-        pGameSP->PdaMenu->SetActiveSubdialog(0);
-
     m_fZoomRotationFactor = 0.f;
 }
 

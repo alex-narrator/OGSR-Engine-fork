@@ -9,14 +9,12 @@
 #pragma once
 
 #include "InfoPortionDefs.h"
-#include "PdaMsg.h"
 #include "encyclopedia_article_defs.h"
 
 #include "character_info_defs.h"
 #include "relation_registry_defs.h"
 
 #include "gametaskdefs.h"
-#include "map_location_defs.h"
 
 #pragma warning(push)
 #pragma warning(disable : 4005)
@@ -38,12 +36,6 @@ add_to_registry_type_list(CRelationRegistry)
 #define character_relations define_constant(CRelationRegistry)
 #define registry_type_list save_registry_type_list(CRelationRegistry)
 
-    //для актеров, список персонажей с которыми были разговоры
-    typedef CALifeAbstractRegistry<u16, TALK_CONTACT_VECTOR> CKnownContactsRegistry;
-add_to_registry_type_list(CKnownContactsRegistry)
-#define known_contacts define_constant(CKnownContactsRegistry)
-#define registry_type_list save_registry_type_list(CKnownContactsRegistry)
-
     //список статей энциклопедии, которые знает актер
     typedef CALifeAbstractRegistry<u16, ARTICLE_VECTOR> CEncyclopediaRegistry;
 add_to_registry_type_list(CEncyclopediaRegistry)
@@ -55,11 +47,6 @@ add_to_registry_type_list(CEncyclopediaRegistry)
 add_to_registry_type_list(CSpecificCharacterRegistry)
 #define specific_characters define_constant(CSpecificCharacterRegistry)
 #define registry_type_list save_registry_type_list(CSpecificCharacterRegistry)
-
-    // map locations for actor
-    add_to_registry_type_list(CMapLocationRegistry)
-#define map_locations define_constant(CMapLocationRegistry)
-#define registry_type_list save_registry_type_list(CMapLocationRegistry)
 
     // game tasks for actor
     add_to_registry_type_list(CGameTaskRegistry)

@@ -314,10 +314,8 @@ CWound* CEntityCondition::ConditionHit(SHit* pHDS)
     hit_power = HitOutfitEffect(pHDS);
 
     if (const char* callback = READ_IF_EXISTS(pSettings, r_string, "engine_callbacks", "on_actor_condition_hit", nullptr); callback && m_object->cast_actor())
-    {
         if (luabind::functor<float> lua_function; ai().script_engine().functor(callback, lua_function))
             hit_power = lua_function(hit_power, pHDS->hit_type);
-    }
 
     bool bAddWound = true;
     switch (pHDS->hit_type)

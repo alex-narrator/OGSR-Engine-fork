@@ -60,7 +60,6 @@ extern int x_m_z;
 #ifdef DEBUG
 extern BOOL g_ShowAnimationInfo;
 #endif // DEBUG
-extern BOOL g_bShowHitSectors;
 extern BOOL g_bDebugDumpPhysicsStep;
 extern ESingleGameDifficulty g_SingleGameDifficulty;
 extern BOOL g_show_wnd_rect;
@@ -582,10 +581,8 @@ public:
         Msg("Game save overhead  : %f milliseconds", timer.GetElapsed_sec() * 1000.f);
 #endif
         if (const char* callback = READ_IF_EXISTS(pSettings, r_string, "engine_callbacks", "on_game_save", nullptr))
-        {
             if (luabind::functor<void> lua_function; ai().script_engine().functor(callback, lua_function))
                 lua_function(S);
-        }
 
         strcat_s(S, ".dds");
         FS.update_path(S1, "$game_saves$", S);
@@ -763,7 +760,7 @@ public:
     }
     virtual void Info(TInfo& I) { strcpy_s(I, "dumps all infoportions that actor have"); }
 };
-#include "map_manager.h"
+
 class CCC_DumpMap : public IConsole_Command
 {
 public:

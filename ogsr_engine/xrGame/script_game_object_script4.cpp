@@ -8,7 +8,6 @@
 
 #include "stdafx.h"
 
-#include "pda_space.h"
 #include "memory_space.h"
 #include "movement_manager_space.h"
 

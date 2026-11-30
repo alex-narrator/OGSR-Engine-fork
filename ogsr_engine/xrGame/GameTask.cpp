@@ -2,8 +2,6 @@
 #include "GameTask.h"
 #include "ui/xrUIXmlParser.h"
 #include "encyclopedia_article.h"
-#include "map_location.h"
-#include "map_manager.h"
 
 #include "level.h"
 #include "actor.h"
@@ -277,15 +275,6 @@ void CGameTask::Load(const TASK_ID& id)
     g_gameTaskXml->SetLocalRoot(g_gameTaskXml->GetRoot());
 }
 
-bool CGameTask::HasLinkedMapLocations()
-{
-    for (u32 i = 0; i < m_Objectives.size(); ++i)
-        if (m_Objectives[i].LinkedMapLocation() != NULL)
-            return true;
-
-    return false;
-}
-
 bool CGameTask::HasInProgressObjective()
 {
     for (u32 i = 1; i < m_Objectives.size(); ++i)
@@ -301,13 +290,6 @@ SGameTaskObjective::SGameTaskObjective(CGameTask* parent, int _idx)
 SGameTaskObjective::SGameTaskObjective()
     : description(NULL), article_id(NULL), map_location(NULL), object_id(u16(-1)), task_state(eTaskStateInProgress), def_location_enabled(true), parent(NULL), idx(0)
 {}
-
-CMapLocation* SGameTaskObjective::LinkedMapLocation()
-{
-    if (map_location.size() == 0)
-        return NULL;
-    return Level().MapManager().GetMapLocation(map_location, object_id);
-}
 
 void SGameTaskObjective::SetTaskState(ETaskState new_state)
 {

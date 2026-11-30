@@ -22,7 +22,6 @@ class CActorCondition;
 class CCustomOutfit;
 class CInventoryContainer;
 class CHelmet;
-class CKnownContactsRegistryWrapper;
 class CEncyclopediaRegistryWrapper;
 class CGameTaskRegistryWrapper;
 class CCharacterPhysicsSupport;
@@ -140,7 +139,6 @@ public:
     // information receive & dialogs
     virtual bool OnReceiveInfo(shared_str info_id) const;
     virtual void OnDisableInfo(shared_str info_id) const;
-    //	virtual void ReceivePdaMessage	(u16 who, EPdaMsg msg, shared_str info_id);
 
     virtual void NewPdaContact(CInventoryOwner*);
     virtual void LostPdaContact(CInventoryOwner*);
@@ -180,7 +178,6 @@ public:
     virtual void Hit(SHit* pHDS);
     virtual void PHHit(SHit& H);
     virtual void HitSignal(float P, Fvector& vLocalDir, CObject* who, s16 element, int type);
-    void HitSector(CObject* who, CObject* weapon);
     void HitMark(SHit* pHDS);
 
     virtual float GetMass();

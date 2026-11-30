@@ -20,7 +20,6 @@
 
 #include "UIGameSP.h"
 #include "HudManager.h"
-#include "ui/UIPDAWnd.h"
 
 // what to block
 u32 INV_STATE_BLOCK_ALL = 0xffffffff;
@@ -743,10 +742,8 @@ bool CInventory::CanPutInBelt(PIItem pIItem)
 
     bool res{true};
     if (const char* callback = READ_IF_EXISTS(pSettings, r_string, "engine_callbacks", "can_put_in_belt", nullptr))
-    {
         if (luabind::functor<bool> lua_function; ai().script_engine().functor(callback, lua_function))
             res = lua_function(smart_cast<CGameObject*>(pIItem)->lua_game_object());
-    }
     return res;
 }
 //проверяет можем ли поместить вещь в рюкзак,

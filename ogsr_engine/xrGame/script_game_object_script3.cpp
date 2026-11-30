@@ -11,7 +11,6 @@
 #include "alife_space.h"
 #include "script_entity_space.h"
 #include "movement_manager_space.h"
-#include "pda_space.h"
 #include "memory_space.h"
 #include "cover_point.h"
 #include "script_hit.h"
@@ -124,8 +123,6 @@ class_<CScriptGameObject> script_register_game_object2(class_<CScriptGameObject>
         // inventory owner
         //////////////////////////////////////////////////////////////////////////
 
-        .enum_("EPdaMsg")[(value("dialog_pda_msg", int(ePdaMsgDialog)), value("info_pda_msg", int(ePdaMsgInfo)), value("no_pda_msg", int(ePdaMsgMax)))]
-
         .def("give_info_portion", &CScriptGameObject::GiveInfoPortion)
         .def("disable_info_portion", &CScriptGameObject::DisableInfoPortion)
         .def("get_known_info", &CScriptGameObject::GetKnownInfo)
@@ -200,8 +197,6 @@ class_<CScriptGameObject> script_register_game_object2(class_<CScriptGameObject>
 
         .enum_("ACTOR_RELATIONS")[(value("relation_attack", int(RELATION_REGISTRY::ATTACK)), value("relation_fight_help_monster", int(RELATION_REGISTRY::FIGHT_HELP_MONSTER)),
                                   value("relation_fight_help_human", int(RELATION_REGISTRY::FIGHT_HELP_HUMAN)), value("relation_kill", int(RELATION_REGISTRY::KILL)))]
-
-        .enum_("CLSIDS")[(value("no_pda_msg", int(ePdaMsgMax)))]
 
         // CustomZone
         .def("enable_anomaly", &CScriptGameObject::EnableAnomaly)
