@@ -300,7 +300,9 @@ void CUIStatic::Update()
 
             float f_scale = _value / 64.0f;
             Fvector2 _sz;
-            _sz.set(m_originalSizeRect.width() * f_scale, m_originalSizeRect.height() * f_scale * UI()->get_current_kx());
+            const bool is_3d_ui = UI()->m_currentPointType == IUIRender::pttLIT;
+            float kx = (is_3d_ui or Heading()) ? 1.f : UI()->get_current_kx();
+            _sz.set(m_originalSizeRect.width() * f_scale, m_originalSizeRect.height() * f_scale * kx);
             SetWndSize(_sz);
         }
         else if (!m_lanim_xform_completed)
