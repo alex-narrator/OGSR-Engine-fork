@@ -179,10 +179,28 @@ void CUIStatic::DrawTexture()
     {
         Frect rect;
         GetAbsoluteRect(rect);
-        m_UIStaticItem.SetPos(rect.left + m_TextureOffset.x, rect.top + m_TextureOffset.y);
+        /*m_UIStaticItem.SetPos(rect.left + m_TextureOffset.x, rect.top + m_TextureOffset.y);*/
 
         if (m_bStretchTexture)
         {
+            const bool is_3d_ui = UI()->m_currentPointType == IUIRender::pttLIT;
+            if (is_3d_ui && m_lanim_xform.m_lanim && !m_lanim_xform_completed)
+            {
+                const float old_h = rect.height();
+                const float new_h = old_h / UI()->get_current_kx();
+
+                if (m_alignment == waCenter)
+                {
+                    const float diff = (new_h - old_h) * 0.5f;
+                    rect.y1 -= diff;
+                    rect.y2 += diff;
+                }
+                else
+                {
+                    rect.y2 = rect.y1 + new_h;
+                }
+            }
+
             if (Heading())
             {
                 if (m_UIStaticItem.GetFixedLTWhileHeading())
@@ -212,6 +230,8 @@ void CUIStatic::DrawTexture()
                 m_UIStaticItem.SetRect(r);
             }
         }
+
+        m_UIStaticItem.SetPos(rect.left + m_TextureOffset.x, rect.top + m_TextureOffset.y);
 
         if (IsRounded())
         {
@@ -300,9 +320,7 @@ void CUIStatic::Update()
 
             float f_scale = _value / 64.0f;
             Fvector2 _sz;
-            const bool is_3d_ui = UI()->m_currentPointType == IUIRender::pttLIT;
-            float kx = (is_3d_ui or Heading()) ? 1.f : UI()->get_current_kx();
-            _sz.set(m_originalSizeRect.width() * f_scale, m_originalSizeRect.height() * f_scale * kx);
+            _sz.set(m_originalSizeRect.width() * f_scale, m_originalSizeRect.height() * f_scale * UI()->get_current_kx());
             SetWndSize(_sz);
         }
         else if (!m_lanim_xform_completed)
