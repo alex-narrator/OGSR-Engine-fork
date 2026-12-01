@@ -6,7 +6,9 @@
 #include "../UICursor.h"
 #include "../MainMenu.h"
 #include "HudManager.h"
+#include "../level.h"
 #include "../Include/xrRender/DebugRender.h"
+#include "../Actor_Flags.h"
 
 //#define LOG_ALL_WNDS
 #ifdef LOG_ALL_WNDS
@@ -33,6 +35,8 @@ static xr_vector<std::pair<shared_str, Frect>> g_wnds_rects;
 BOOL g_show_wnd_rect = FALSE;
 BOOL g_show_wnd_rect2 = FALSE;
 BOOL g_show_wnd_rect_text = FALSE;
+
+float g_UIFadeTime = 0.1f;
 
 void clean_wnd_rects() { DRender->DestroyDebugShader(IDebugRender::dbgShaderWindow); }
 
@@ -123,6 +127,16 @@ CUIWindow::CUIWindow()
 
 CUIWindow::~CUIWindow()
 {
+    // A window removed from CDialogHolder stays in its render list until the fade-out ends
+    // (and the next shedule_Update); drop the entry now so the holder never touches a destroyed window.
+    if (m_fade_used)
+    {
+        if (Has_HUD() && HUD().GetUI())
+            HUD().GetUI()->ForceRemoveDialogToRender(this);
+        if (g_pGamePersistent && MainMenu())
+            MainMenu()->ForceRemoveDialogToRender(this);
+    }
+
     VERIFY(!(GetParent() && IsAutoDelete()));
 
     CUIWindow* parent = GetParent();
@@ -163,13 +177,13 @@ void CUIWindow::Draw()
 {
     for (WINDOW_LIST_it it = m_ChildWndList.begin(); m_ChildWndList.end() != it; ++it)
     {
-        if (!(*it)->IsShown())
+        if (!(*it)->GetVisible())
             continue;
 
         if ((*it)->GetCustomDraw())
             continue;
 
-        (*it)->Draw();
+        (*it)->DrawFaded();
     }
 
     if (g_show_wnd_rect2)
@@ -242,9 +256,108 @@ void CUIWindow::CommitFocus(bool focus_lost)
 
 void CUIWindow::Update()
 {
+    if (m_fade_state != eFadeNone)
+        UpdateFade();
+
+    // GetVisible() rather than IsShown(): children that are fading out still need updates to finish
     for (auto it = m_ChildWndList.begin(); m_ChildWndList.end() != it; ++it)
-        if ((*it)->IsShown())
+        if ((*it)->GetVisible())
             (*it)->Update();
+}
+
+float CUIWindow::GetEffectiveFadeDuration() const
+{
+    if (!psActorFlags.test(AF_UI_FADE))
+        return 0.f;
+    return m_fade_duration < 0.f ? g_UIFadeTime : m_fade_duration;
+}
+
+void CUIWindow::Show(bool status)
+{
+    if (!status && IsShown())
+        ResetFocus();
+
+    const float duration = GetEffectiveFadeDuration();
+    const bool first_fade = !m_fade_used;
+
+    // Instant: no fade configured, hiding an already hidden window, or the very first hide
+    // (typically Hide() in a constructor, where the window has never been drawn yet).
+    if (duration <= 0.f || (!status && (!GetVisible() || first_fade)))
+    {
+        if (duration > 0.f)
+            m_fade_used = true;
+        m_fade_state = eFadeNone;
+        SetVisible(status);
+        Enable(status);
+        return;
+    }
+
+    Enable(status);
+
+    // Already in the requested state (or heading there) - don't restart the fade.
+    if (status == IsShown() && !(status && first_fade))
+        return;
+
+    // Continue from the current opacity when reversing midway, start from zero when the window was hidden.
+    const float from_alpha = (status && (first_fade || !GetVisible())) ? 0.f : GetFadeAlpha();
+    const float progress = status ? from_alpha : 1.f - from_alpha;
+    m_fade_start_time = Device.dwTimeContinual - u32(progress * duration * 1000.f);
+
+    m_fade_used = true;
+    m_fade_state = status ? eFadeIn : eFadeOut;
+    // visibility is dropped in UpdateFade() once the fade-out has finished
+    if (status)
+        SetVisible(true);
+}
+
+float CUIWindow::GetFadeProgress() const
+{
+    // computed from the start time, so it stays correct even if Update() is not called every frame
+    const float duration = GetEffectiveFadeDuration();
+    if (duration <= 0.f)
+        return 1.f;
+    return std::min((Device.dwTimeContinual - m_fade_start_time) / (duration * 1000.f), 1.f);
+}
+
+float CUIWindow::GetFadeAlpha() const
+{
+    switch (m_fade_state)
+    {
+    case eFadeIn: return GetFadeProgress();
+    case eFadeOut: return 1.f - GetFadeProgress();
+    default: return GetVisible() ? 1.f : 0.f;
+    }
+}
+
+void CUIWindow::UpdateFade()
+{
+    if (GetFadeProgress() >= 1.f)
+        FinishFade();
+}
+
+void CUIWindow::FinishFade()
+{
+    if (m_fade_state == eFadeOut)
+        SetVisible(false);
+    m_fade_state = eFadeNone;
+}
+
+void CUIWindow::DrawFaded()
+{
+    if (m_fade_state == eFadeNone)
+    {
+        Draw();
+        return;
+    }
+
+    const float alpha = GetFadeAlpha();
+    if (alpha <= 0.f)
+        return;
+
+    const float prev_mul = g_UIAlphaMul;
+    g_UIAlphaMul = prev_mul * alpha;
+    Draw();
+    g_UIAlphaMul = prev_mul;
 }
 
 void CUIWindow::AttachChild(CUIWindow* pChild, bool bottom)
@@ -451,6 +564,16 @@ bool CUIWindow::OnDbClick()
 bool CUIWindow::OnMouseDown(int mouse_btn) { return false; }
 
 bool CUIWindow::OnMouseUp(int mouse_btn) { return false; }
+
+void CUIWindow::ResetFocus()
+{
+    if (m_bCursorOverWindow)
+        OnFocusLost();
+    m_bCursorOverWindowChanged = false;
+
+    for (auto* child : m_ChildWndList)
+        child->ResetFocus();
+}
 
 void CUIWindow::OnFocusReceive()
 {

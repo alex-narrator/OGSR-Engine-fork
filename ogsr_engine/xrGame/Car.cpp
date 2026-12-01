@@ -231,6 +231,8 @@ void CCar::SpawnInitPhysics(CSE_Abstract* D)
 
 void CCar::net_Destroy()
 {
+    if (OwnerActor())
+        vehicle_cabin.active = false;
 #ifdef DEBUG
     DBgClearPlots();
 #endif
@@ -459,7 +461,25 @@ void CCar::UpdateEx(float fov)
         cam_Update(Device.fTimeDelta, fov);
         OwnerActor()->Cameras().UpdateFromCamera(Camera());
         OwnerActor()->Cameras().ApplyDevice();
+        UpdateVehicleCabin();
     }
+}
+
+// the render draws no grass and rain splashes inside the box of the car the actor drives (they showed through the floor and the cabin)
+void CCar::UpdateVehicleCabin()
+{
+    const Fbox& box = Visual()->getVisData().box;
+    Fvector c;
+    box.getcenter(c);
+    box.getradius(vehicle_cabin.half);
+    vehicle_cabin.half.add(0.05f);
+
+    Fmatrix box_to_world;
+    box_to_world.mul_43(XFORM(), Fmatrix().translate(c));
+    vehicle_cabin.world_to_box.invert(box_to_world);
+    vehicle_cabin.center.set(box_to_world.c);
+    vehicle_cabin.radius = vehicle_cabin.half.magnitude();
+    vehicle_cabin.active = true;
 }
 
 BOOL CCar::AlwaysTheCrow() { return (m_car_weapon && m_car_weapon->IsActive()); }
@@ -517,6 +537,10 @@ void CCar::VisualUpdate(float fov)
 
 void CCar::renderable_Render(u32 context_id, IRenderable* root)
 {
+    // only for the view from the cabin (the body would be cut by the camera's near plane): the compressed depth also gives the deferred
+    // lights wrong positions on the car, so the small lights inside its lamps (stop / reverse lights) lit nothing from a chase camera
+    root->renderable_ForceNearProjection(Engaged() && HUDView());
+
     inherited::renderable_Render(context_id, root);
     if (m_car_weapon)
         m_car_weapon->Render_internal();
@@ -629,6 +653,7 @@ void CCar::detach_Actor()
 {
     if (!Owner())
         return;
+    vehicle_cabin.active = false; // the grass and rain inside the car are drawn again
     Owner()->setVisible(1);
     CHolderCustom::detach_Actor();
     PPhysicsShell()->remove_ObjectContactCallback(ActorObstacleCallback);
@@ -1450,6 +1475,7 @@ bool CCar::Use(const Fvector& pos, const Fvector& dir, const Fvector& foot_pos)
     if (!Owner())
     {
         if (Enter(pos, dir, foot_pos))
+            Actor()->StopAnyMove();
             return true;
     }
 

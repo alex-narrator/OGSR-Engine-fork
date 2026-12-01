@@ -12,13 +12,19 @@
 #include "../UIGameSP.h"
 #include "UIPdaWnd.h"
 #include "UIDiaryWnd.h"
+#include "UICellItem.h"
+#include "UICellItemFactory.h"
 
 #define TALK_XML "talk.xml"
 #define TRADE_CHARACTER_XML "trade_character.xml"
 
 //////////////////////////////////////////////////////////////////////////
 
-CUITalkDialogWnd::CUITalkDialogWnd() : m_pNameTextFont(NULL) { m_ClickedQuestionID = ""; }
+CUITalkDialogWnd::CUITalkDialogWnd() : m_pNameTextFont(NULL) 
+{ 
+    SetFadeDurationDefault();
+    m_ClickedQuestionID = "";
+}
 
 CUITalkDialogWnd::~CUITalkDialogWnd() { xr_delete(m_uiXml); }
 
@@ -170,6 +176,8 @@ void CUITalkDialogWnd::AddQuestion(LPCSTR str, LPCSTR value, int number)
     }
 
     itm->Init(value, question_text.c_str());
+    itm->SetFadeDurationDefault();
+    itm->Show(true);
     itm->SetWindowName("question_item");
     UIQuestionsList->AddWindow(itm, true);
     Register(itm);
@@ -182,6 +190,8 @@ void CUITalkDialogWnd::AddAnswer(LPCSTR SpeakerName, LPCSTR str, bool bActor)
 {
     CUIAnswerItem* itm = xr_new<CUIAnswerItem>(m_uiXml, bActor ? "actor_answer_item" : "other_answer_item");
     itm->Init(str, SpeakerName);
+    itm->SetFadeDurationDefault();
+    itm->Show(true);
     UIAnswersList->AddWindow(itm, true);
     UIAnswersList->ScrollToEnd();
 
@@ -212,6 +222,18 @@ void CUITalkDialogWnd::AddIconedAnswer(LPCSTR text, LPCSTR texture_name, Frect t
 {
     CUIAnswerItemIconed* itm = xr_new<CUIAnswerItemIconed>(m_uiXml, templ_name);
     itm->Init(text, texture_name, texture_rect);
+    itm->SetFadeDurationDefault();
+    itm->Show(true);
+    UIAnswersList->AddWindow(itm, true);
+    UIAnswersList->ScrollToEnd();
+}
+
+void CUITalkDialogWnd::AddItemAnswer(LPCSTR text, LPCSTR item_section, LPCSTR templ_name)
+{
+    CUIAnswerItemIconed* itm = xr_new<CUIAnswerItemIconed>(m_uiXml, templ_name);
+    itm->InitItem(text, item_section);
+    itm->SetFadeDurationDefault();
+    itm->Show(true);
     UIAnswersList->AddWindow(itm, true);
     UIAnswersList->ScrollToEnd();
 }
@@ -333,4 +355,19 @@ void CUIAnswerItemIconed::Init(LPCSTR text, LPCSTR texture_name, Frect texture_r
     m_icon->TextureAvailable(true);
     m_icon->TextureOn();
     m_icon->SetStretchTexture(true);
+}
+
+void CUIAnswerItemIconed::InitItem(LPCSTR text, LPCSTR item_section)
+{
+    inherited::Init(text, "");
+    m_icon->TextureOff();
+    if (!is_cell_item_section(item_section))
+    {
+        Msg("! [%s] [%s] is not an item section", __FUNCTION__, item_section ? item_section : "");
+        return;
+    }
+    CUICellItem* cell = create_cell_item(item_section);
+    cell->SetAutoDelete(true);
+    cell->SetWindowName(item_icon_cell_name);
+    cell->InitIcon(m_icon);
 }

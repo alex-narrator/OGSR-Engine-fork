@@ -51,6 +51,10 @@ public:
     R_dsgraph::mapSorted_T mapHUDSorted;
     R_dsgraph::mapSorted_T mapHUDEmissive;
 
+    // 3D models in UI (CUIModels::render): the tile's visuals
+    R_dsgraph::mapSorted_T mapUI[2]; // 2==(priority/2)
+    R_dsgraph::mapSorted_T mapUISorted;
+
     R_dsgraph::mapSorted_T mapScopeHUD;
     R_dsgraph::mapSorted_T mapScopeHUDSorted, mapScopeHUDSorted2;
 
@@ -59,11 +63,12 @@ public:
 
     // Runtime structures
     xr_vector<R_dsgraph::_LodItem> lstLODs;
+    xr_vector<FLOD::_hw> lods_vertices; // r_dsgraph_prepare_lods: 4 vertices per impostor, in lstLODs order
+    bool lods_prepared{}; // lstLODs is sorted and lods_vertices filled for it
+
     xr_vector<R_dsgraph::mapNormal_T::const_iterator> normalSorted;
 
     xr_vector<ISpatial*> lstRenderables;
-
-    xr_vector<int> lstLODgroups;
 
     CBackend cmd_list{};
 
@@ -124,6 +129,9 @@ public:
     void r_dsgraph_render_hud();
     void r_dsgraph_render_hud_scope_depth();
     void r_dsgraph_render_hud_ui();
+    void r_dsgraph_render_ui(u32 _priority);
+    void r_dsgraph_render_ui_sorted_emissive();
+    void r_dsgraph_prepare_lods();
     void r_dsgraph_render_lods();
     void r_dsgraph_render_sorted();
     void r_dsgraph_render_scope_sorted(const bool upscaled);

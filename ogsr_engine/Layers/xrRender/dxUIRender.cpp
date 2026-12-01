@@ -1,6 +1,8 @@
 #include "stdafx.h"
 #include "dxUIRender.h"
 
+#include "../../xr_3da/GameFont.h"
+
 #include "dxUIShader.h"
 
 dxUIRender UIRenderImpl;
@@ -23,12 +25,8 @@ void dxUIRender::SetShader(IUIShader& shader)
     VERIFY(&pShader);
     VERIFY(pShader->hShader);
     RCache.set_Shader(pShader->hShader);
-}
-
-void dxUIRender::SetAlphaRef(int aref)
-{
-    // CHK_DX(HW.pDevice->SetRenderState(D3DRS_ALPHAREF,aref));
-    RCache.set_AlphaRef(aref);
+    // a 3D model tile's outline for this draw (also when the shader stayed the same: the binders only run on a constant table change)
+    CUIModels::apply_outline(RCache);
 }
 
 void dxUIRender::SetScissor(Irect* rect)
@@ -46,10 +44,8 @@ void dxUIRender::GetActiveTextureResolution(Fvector2& res)
 LPCSTR dxUIRender::UpdateShaderName(LPCSTR tex_name, LPCSTR sh_name)
 {
     string_path buff;
-    const u32 v_dev = CAP_VERSION(HW.Caps.raster_major, HW.Caps.raster_minor);
-    const u32 v_need = CAP_VERSION(2, 0);
     
-    if ((v_dev >= v_need) && FS.exist(buff, fsgame::game_textures, tex_name, ".ogm"))
+    if (FS.exist(buff, fsgame::game_textures, tex_name, ".ogm"))
         return "hud\\movie";
     else
         return sh_name;
@@ -58,6 +54,8 @@ LPCSTR dxUIRender::UpdateShaderName(LPCSTR tex_name, LPCSTR sh_name)
 void dxUIRender::PushPoint(float x, float y, float z, u32 C, float u, float v)
 {
     //.	VERIFY(m_PointType==pttLIT);
+    C = UIApplyAlphaMul(C);
+
     switch (m_PointType)
     {
     case pttLIT:

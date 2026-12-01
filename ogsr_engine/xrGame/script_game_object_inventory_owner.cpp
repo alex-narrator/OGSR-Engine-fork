@@ -80,6 +80,17 @@ void AddIconedTalkMessage(CScriptGameObject*, LPCSTR text, LPCSTR texture_name, 
         pGameSP->TalkMenu->AddIconedMessage(text, texture_name, tex_rect, templ_name ? templ_name : "iconed_answer_item");
 }
 
+// a talk window row with an item's inventory icon (its cell: the 3D model or the 2D icon) instead of a texture
+void AddItemTalkMessage(CScriptGameObject*, LPCSTR text, LPCSTR item_section, LPCSTR templ_name)
+{
+    CUIGameSP* pGameSP = smart_cast<CUIGameSP*>(HUD().GetUI()->UIGame());
+    if (!pGameSP)
+        return;
+
+    if (pGameSP->TalkMenu->IsShown())
+        pGameSP->TalkMenu->AddItemMessage(text, item_section, templ_name ? templ_name : "iconed_answer_item");
+}
+
 bool GiveGameNews(CScriptGameObject*, LPCSTR text, LPCSTR texture_name, const Frect& tex_rect, int delay, int show_time)
 {
     GAME_NEWS_DATA news_data;
@@ -702,7 +713,14 @@ void CScriptGameObject::RunTalkDialog(CScriptGameObject* pToWho)
     VERIFY(pPartner);
     pActor->RunTalkDialog(pPartner);
 }
-/*
+
+void CScriptGameObject::AllowBreakDialog(bool allow_break)
+{
+    CInventoryOwner* inv_owner = smart_cast<CInventoryOwner*>(&object());
+    VERIFY(inv_owner);
+    inv_owner->bAllowBreakDialog = allow_break;
+}
+    /*
 void  CScriptGameObject::ActorSleep			(int hours, int minutes)
 {
     CActor* pActor = smart_cast<CActor*>(&object());	if(!pActor) return;
@@ -1205,7 +1223,31 @@ u8 CScriptGameObject::GetSlot() const
     return inventory_item->GetSlot();
 }
 
-bool CScriptGameObject::MoveToRuck(CScriptGameObject* obj)
+bool CScriptGameObject::IsPlaceableInSlot(u8 slot) const
+{
+    CInventoryItem* inventory_item = smart_cast<CInventoryItem*>(&object());
+    if (!inventory_item)
+    {
+        ai().script_engine().script_log(ScriptStorage::eLuaMessageTypeError, "CInventoryItem : cannot access class member is_placeable_in_slot!");
+        return false;
+    }
+
+    return inventory_item->IsPlaceableInSlot(slot);
+}
+
+bool CScriptGameObject::IsPlaceableInSlot(u8 min_slot, u8 max_slot) const
+{
+    CInventoryItem* inventory_item = smart_cast<CInventoryItem*>(&object());
+    if (!inventory_item)
+    {
+        ai().script_engine().script_log(ScriptStorage::eLuaMessageTypeError, "CInventoryItem : cannot access class member is_placeable_in_slot!");
+        return false;
+    }
+
+    return inventory_item->IsPlaceableInSlot(min_slot, max_slot);
+}
+
+bool CScriptGameObject::MoveToRuck(CScriptGameObject* obj) const
 {
     CInventoryItem* inventory_item = smart_cast<CInventoryItem*>(&(obj->object()));
     if (!inventory_item)
@@ -1224,7 +1266,7 @@ bool CScriptGameObject::MoveToRuck(CScriptGameObject* obj)
     return inventory_owner->inventory().Ruck(inventory_item);
 }
 
-bool CScriptGameObject::MoveToSlot(CScriptGameObject* obj, bool bNotActivate)
+bool CScriptGameObject::MoveToSlot(CScriptGameObject* obj, bool bNotActivate) const
 {
     CInventoryItem* inventory_item = smart_cast<CInventoryItem*>(&(obj->object()));
     if (!inventory_item)
@@ -1243,7 +1285,7 @@ bool CScriptGameObject::MoveToSlot(CScriptGameObject* obj, bool bNotActivate)
     return inventory_owner->inventory().Slot(inventory_item, bNotActivate);
 }
 
-bool CScriptGameObject::MoveToBelt(CScriptGameObject* obj)
+bool CScriptGameObject::MoveToBelt(CScriptGameObject* obj) const
 {
     CInventoryItem* inventory_item = smart_cast<CInventoryItem*>(&(obj->object()));
     if (!inventory_item)

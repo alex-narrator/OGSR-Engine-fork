@@ -119,6 +119,30 @@ void set_weather_next(LPCSTR weather_name)
     g_pGamePersistent->Environment().SetWeatherNext(weather_name);
 }
 
+// Строки живут в WeatherCycles и дескрипторах, пустое имя (WFX или погода ещё не выбрана) отдаём в скрипт как "".
+LPCSTR get_weather_env_cycle(u32 idx)
+{
+    const shared_str name = g_pGamePersistent->Environment().GetCurrentEnvCycle(idx);
+    return name.c_str() ? name.c_str() : "";
+}
+
+LPCSTR get_weather_env_id(u32 idx)
+{
+    const shared_str id = g_pGamePersistent->Environment().GetCurrentEnvId(idx);
+    return id.c_str() ? id.c_str() : "";
+}
+
+// Восстанавливает из сохранения погоду точно такой, какой она была на экране: цикл и оба смешиваемых дескриптора.
+bool restore_weather_envs(LPCSTR target, LPCSTR cycle0, LPCSTR id0, LPCSTR cycle1, LPCSTR id1)
+{
+    if (editor_override_weather)
+        return false;
+
+    auto& env = g_pGamePersistent->Environment();
+    env.SetGameTime(Level().GetEnvironmentGameDayTimeSec(), Level().game->GetEnvironmentGameTimeFactor());
+    return env.RestoreWeatherEnvs(target, cycle0, id0, cycle1, id1);
+}
+
 bool set_weather_fx(LPCSTR weather_name)
 {
     if (editor_override_weather)
@@ -603,6 +627,11 @@ void set_snd_volume(float v)
     psSoundVFactor = v;
     clamp(psSoundVFactor, 0.0f, 1.0f);
 }
+
+void set_music_volume(float v) { Level().SetMusicVolume(v); }
+float get_music_volume() { return Level().GetMusicVolume(); }
+
+
 #include "actor_statistic_mgr.h"
 void add_actor_points(LPCSTR sect, LPCSTR detail_key, int cnt, int pts) { return Actor()->StatisticMgr().AddPoints(sect, detail_key, cnt, pts); }
 
@@ -1048,8 +1077,16 @@ void CLevel::script_register(lua_State* L)
 #endif
 
             def("get_weather", &get_weather), def("get_weather_prev", &get_weather_prev), def("get_weather_last_shift", &get_weather_last_shift), def("set_weather", &set_weather),
-            def("set_weather_next", &set_weather_next), def("set_weather_fx", &set_weather_fx), def("start_weather_fx_from_time", &start_weather_fx_from_time),
+            def("set_weather_next", &set_weather_next), def("get_weather_env_cycle", &get_weather_env_cycle), def("get_weather_env_id", &get_weather_env_id),
+            def("restore_weather_envs", &restore_weather_envs), def("set_weather_fx", &set_weather_fx), def("start_weather_fx_from_time", &start_weather_fx_from_time),
             def("is_wfx_playing", &is_wfx_playing), def("get_wfx_time", &get_wfx_time), def("stop_weather_fx", &stop_weather_fx), def("environment", &environment),
+
+            // interactive grass / bushes: a still bender (id, position, radius (<= 0: default), strength[, direction: pushes only along it]) until removed by id (tests)
+            def("grass_bender_place", [](u16 id, const Fvector& pos, float radius, float strength) { g_pGamePersistent->GrassBendersPlace(id, pos, {0.f, -99.f, 0.f}, radius, strength); }),
+            def("grass_bender_place", [](u16 id, const Fvector& pos, float radius, float strength, const Fvector& dir) { g_pGamePersistent->GrassBendersPlace(id, pos, dir, radius, strength); }),
+            def("grass_bender_remove", [](u16 id) { g_pGamePersistent->GrassBendersRemoveById(id); }),
+            // an explosion bender like a grenade's (Explosive.cpp: radius = blast radius x 2), runs out by itself
+            def("grass_bender_explosion", [](u16 id, const Fvector& pos, float radius) { g_pGamePersistent->GrassBendersAddExplosion(id, pos, {0.f, -99.f, 0.f}, 1.33f, ps_ssfx_int_grass_params_2.y, ps_ssfx_int_grass_params_2.x, radius); }),
 
             def("set_time_factor", &set_time_factor), def("get_time_factor", &get_time_factor),
 
@@ -1099,7 +1136,8 @@ void CLevel::script_register(lua_State* L)
             def("get_bounding_volume", &get_bounding_volume),
 
             def("iterate_sounds", &iterate_sounds1), def("iterate_sounds", &iterate_sounds2), def("physics_world", &physics_world), def("get_snd_volume", &get_snd_volume),
-            def("set_snd_volume", &set_snd_volume), def("add_cam_effector", &add_cam_effector), def("add_cam_effector2", &add_cam_effector2),
+            def("set_snd_volume", &set_snd_volume), def("set_music_volume", &set_music_volume), def("get_music_volume", &get_music_volume),
+            def("add_cam_effector", &add_cam_effector), def("add_cam_effector2", &add_cam_effector2),
             def("remove_cam_effector", &remove_cam_effector), def("add_pp_effector", &add_pp_effector), def("set_pp_effector_factor", &set_pp_effector_factor),
             def("set_pp_effector_factor", &set_pp_effector_factor2), def("remove_pp_effector", &remove_pp_effector),
 

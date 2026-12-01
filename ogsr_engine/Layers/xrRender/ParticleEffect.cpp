@@ -154,7 +154,8 @@ void CParticleEffect::OnFrame(u32 frame_dt)
             // our actions
             if (m_Def->m_Flags.is(CPEDef::dfFramed | CPEDef::dfAnimated))
                 m_Def->ExecuteAnimate(particles, p_cnt, fDT_STEP);
-            if (m_Def->m_Flags.is(CPEDef::dfCollision) && !ps_r2_ls_flags_ext.test(R2FLAGEXT_DISABLE_PARTICLES_COLLISION))
+            // no level (an effect in a UI model in the main menu) or turned off (3D models in UI): nothing to bounce off
+            if (m_Def->m_Flags.is(CPEDef::dfCollision) && !ps_r2_ls_flags_ext.test(R2FLAGEXT_DISABLE_PARTICLES_COLLISION) && g_pGameLevel && GetWorldCollision())
                 m_Def->ExecuteCollision(particles, p_cnt, fDT_STEP, this);
 
             //-move action
@@ -221,6 +222,32 @@ void CParticleEffect::SetBirthDeadCB(PAPI::OnBirthParticleCB bc, PAPI::OnDeadPar
 }
 
 u32 CParticleEffect::ParticlesCount() { return ParticleManager()->GetParticlesCount(m_HandleEffect); }
+
+bool CParticleEffect::GetVisibleBox(Fbox& box, const float min_visibility)
+{
+    Particle* particles;
+    u32 p_cnt;
+    ParticleManager()->GetParticles(m_HandleEffect, particles, p_cnt);
+
+    bool any = false;
+    for (u32 i = 0; i < p_cnt; ++i)
+    {
+        const Particle& m = particles[i];
+        // additive sprites show by their colour, blended ones by their alpha: both scale with colour x alpha
+        if (m.colorA * std::max({m.colorR, m.colorG, m.colorB}) < min_visibility)
+            continue;
+
+        const float r = std::max(m.size.x, m.size.y) * 0.5f;
+        Fbox p;
+        p.set(m.pos.x - r, m.pos.y - r, m.pos.z - r, m.pos.x + r, m.pos.y + r, m.pos.z + r);
+        if (any)
+            box.merge(p);
+        else
+            box.set(p);
+        any = true;
+    }
+    return any;
+}
 
 void CParticleEffect::Depart()
 {
@@ -534,16 +561,14 @@ void CParticleEffect::Render(CBackend& cmd_list, float, bool)
     {
         if (m_Def && m_Def->m_Flags.is(CPEDef::dfSprite))
         {
-            u32 dwOffset, dwCount;
+            u32 dwOffset, dwCount{p_cnt * 4};
 
-            FVF::LIT* pv_start = (FVF::LIT*)RImplementation.Vertex.Lock(p_cnt * 4 * 4, geom->vb_stride, dwOffset);
+            FVF::LIT* pv_start = (FVF::LIT*)RImplementation.Vertex.Lock(dwCount, geom->vb_stride, dwOffset);
 
             ParticleRenderStream(*this, particles, pv_start, 0, p_cnt);
 
-            dwCount = p_cnt << 2;
-
             RImplementation.Vertex.Unlock(dwCount, geom->vb_stride);
-            if (dwCount)
+
             {
                 const CHUDTransformHelper initializer(cmd_list, false);
 

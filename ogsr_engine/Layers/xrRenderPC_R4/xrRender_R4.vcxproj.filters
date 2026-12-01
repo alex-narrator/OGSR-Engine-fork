@@ -186,6 +186,9 @@
     <ClInclude Include="r4.h">
       <Filter>Core</Filter>
     </ClInclude>
+    <ClInclude Include="r4_ui_models.h">
+      <Filter>Core</Filter>
+    </ClInclude>
     <ClInclude Include="r4_R_sun_support.h">
       <Filter>Core</Filter>
     </ClInclude>
@@ -313,9 +316,6 @@
       <Filter>Core_Target\ColorMap</Filter>
     </ClInclude>
     <ClInclude Include="..\xrRender\HW.h">
-      <Filter>Refactored\HW</Filter>
-    </ClInclude>
-    <ClInclude Include="..\xrRender\HWCaps.h">
       <Filter>Refactored\HW</Filter>
     </ClInclude>
     <ClInclude Include="..\xrRenderDX10\dx10R_Backend_Runtime.h">
@@ -637,6 +637,9 @@
     <ClInclude Include="..\xrRenderDX10\imgui\imgui_styles.hpp">
       <Filter>imgui_render</Filter>
     </ClInclude>
+    <ClInclude Include="..\xrRender\Debug\dxGpuZones.h">
+      <Filter>Debug</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="stdafx.cpp">
@@ -664,6 +667,9 @@
       <Filter>Core</Filter>
     </ClCompile>
     <ClCompile Include="r4.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="r4_ui_models.cpp">
       <Filter>Core</Filter>
     </ClCompile>
     <ClCompile Include="r4_loader.cpp">
@@ -871,9 +877,6 @@
       <Filter>Core_Target\ColorMap</Filter>
     </ClCompile>
     <ClCompile Include="..\xrRenderDX10\dx10HW.cpp">
-      <Filter>Refactored\HW</Filter>
-    </ClCompile>
-    <ClCompile Include="..\xrRender\HWCaps.cpp">
       <Filter>Refactored\HW</Filter>
     </ClCompile>
     <ClCompile Include="..\xrRender\R_Backend.cpp">
@@ -1154,6 +1157,12 @@
     </ClCompile>
     <ClCompile Include="r4_imgui.cpp">
       <Filter>imgui_render</Filter>
+    </ClCompile>
+    <ClCompile Include="..\xrRender\Debug\dxGpuZones.cpp">
+      <Filter>Debug</Filter>
+    </ClCompile>
+    <ClCompile Include="r4_rendertarget_phase_benders.cpp">
+      <Filter>Core_Target</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

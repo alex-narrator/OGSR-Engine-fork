@@ -27,6 +27,7 @@ enum
     AF_ACTOR_SHADOW = 1 << 22,
     AF_THROW_DEBUG = 1 << 23,
     AF_WEAPON_BOBBING = 1 << 24,
+    AF_UI_FADE = 1 << 25,
 };
 
 //enum
@@ -40,5 +41,9 @@ enum
 
 extern Flags32 psActorFlags;
 //extern Flags32 psCallbackFlags;
+
+// #+# Multiple quicksaves
+inline int psActorQuickSaveNumberCurrent{1};
+inline int psActorQuickSaveNumberMax{5};
 
 extern BOOL GodMode();

@@ -2,6 +2,7 @@
 
 // Common
 extern ECORE_API u32 r2_SmapCascade0Size, /*r2_SmapCascade1Size,*/ r2_SmapCascade2Size, r2_SmapLightsSize, r2_SmapRainSize;
+extern int r_lights_smap_min, r_lights_smap_max;
 
 extern ECORE_API u32 ps_r_pp_aa_mode;
 extern ECORE_API u32 ps_r_dlss_preset;
@@ -45,6 +46,11 @@ extern float ps_r_alphatest_threshold;
 
 extern ECORE_API Fvector3 ps_r_taa_jitter;
 extern Fvector2 ps_r_taa_jitter_full;
+
+// 3D models in UI (r4_ui_models.cpp)
+extern int ps_r_ui3d_ssaa, ps_r_ui3d_ssaa_small;
+extern Fvector3 ps_r_ui3d_key_dir, ps_r_ui3d_key_color, ps_r_ui3d_fill_dir, ps_r_ui3d_fill_color, ps_r_ui3d_ambient;
+extern float ps_r_ui3d_exposure, ps_r_ui3d_mipbias;
 extern ECORE_API float ps_r_cas;
 
 extern ECORE_API u32 ps_r_ao_quality; //	=	0;
@@ -55,6 +61,8 @@ enum : u32
     AO_MODE_SSDO
 };
 extern ECORE_API u32 ps_r_ao_mode;
+
+extern int ps_r_benders_map_debug; // bend map view in a corner: 0 off, 1 push / down, 2 height (render_PLAN_bend_map.md B2)
 
 extern ECORE_API u32 ps_r_sun_quality; //	=	0;
 
@@ -72,8 +80,9 @@ extern ECORE_API float ps_r__ssaDISCARD;
 extern ECORE_API int ps_r__tf_Anisotropic, ps_r__tf_Anisotropic_SMAP;
 extern ECORE_API float ps_r__tf_Mipbias, ps_r__tf_Mipbias_SMAP;
 
-extern float ps_r2_no_details_radius;
-extern float ps_r2_no_rain_radius;
+extern float ps_r2_ls_slope_bias;
+extern float ps_r2_ls_slope_bias_clamp;
+
 
 // R2
 extern ECORE_API float ps_r2_ssaLOD_A;
@@ -143,7 +152,7 @@ extern ECORE_API float ps_ssfx_wpn_dof_2;
 extern Fvector4 ps_ssfx_int_grass_params_1;
 extern ECORE_API Fvector4 ps_ssfx_grass_shadows;
 extern Fvector3 ps_ssfx_shadow_cascades;
-extern ECORE_API Fvector3 ps_ssfx_shadows;
+extern int ps_r__hom_conservative;
 extern Fvector4 ps_ssfx_wind_grass, ps_ssfx_wind_trees;
 extern ECORE_API Fvector4 ps_ssfx_rain_1;
 extern ECORE_API Fvector4 ps_ssfx_rain_2;
@@ -195,8 +204,8 @@ enum : u64
     R2FLAGEXT_DISABLE_HOM = 1ull << 11,
     R2FLAGEXT_RAIN_DROPS = 1ull << 12,
     R2FLAGEXT_RAIN_DROPS_CONTROL = 1ull << 13,
-    R2FLAG_EXP_DONT_TEST_UNSHADOWED = 1ull << 14,
-    R2FLAG_EXP_DONT_TEST_SHADOWED = 1ull << 15,
+    R2FLAGEXT_DISABLE_STATIC_LOD_TEXTURES = 1ull << 14,
+    R2FLAGEXT_WIND_BY_HEIGHT = 1ull << 15,
     R2FLAG_DBG_TAA_JITTER_ENABLE = 1 << 16,
     R2FLAG_EXP_MT_RAIN_DRAW = 1 << 17,
     R2FLAGEXT_TERRAIN_PARALLAX = 1ull << 18,
@@ -257,6 +266,7 @@ enum : u64
     R2FLAGEXT_SMAP_LOW_LOD = 1ull << 59,
     R2FLAGEXT_SHADER_CACHE = 1ull << 60,
     R2FLAGEXT_DISABLE_PARTICLES_COLLISION = 1ull << 61,
+    R2FLAG_EXP_MT_LODS = 1ull << 62,
 };
 
 extern void xrRender_initconsole();

@@ -44,7 +44,15 @@
 
 #include "hudmanager.h"
 #include "../xr_3da/x_ray.h"
+#include "ui/UIModel.h"
 #include <filesystem>
+
+// 3D item icons in inventory cells (CUICellItem::Update3DIcon; also [ui3d_cell_icons] enabled)
+extern BOOL g_ui3d_cell_icons;
+extern float g_ui3d_cell_icons_scale;
+
+// 3D models in UI: the projection of every model (CUIModel::IsOrthoEffective)
+constexpr xr_token ui3d_projection_token[] = {{"model", 0}, {"ortho", 1}, {"perspective", 2}, {nullptr, 0}};
 
 string_path g_last_saved_game;
 
@@ -66,6 +74,7 @@ extern ESingleGameDifficulty g_SingleGameDifficulty;
 extern BOOL g_show_wnd_rect;
 extern BOOL g_show_wnd_rect2;
 extern BOOL g_show_wnd_rect_text;
+extern float g_UIFadeTime;
     //-----------------------------------------------------------
 extern float g_fTimeFactor;
 extern BOOL g_bCopDeathAnim;
@@ -276,14 +285,7 @@ public:
             }
         }
 
-        /*
         CStringTable().ReloadLanguage();
-
-        if (IsMainMenuActive())
-            MainMenu()->SetLanguageChanged(true);
-
-        if (!g_pGameLevel)
-            return;
 
         if (g_pGamePersistent && MainMenu() && MainMenu()->IsActive())
         {
@@ -291,11 +293,13 @@ public:
             MainMenu()->Activate(TRUE);
         }
 
+        if (!g_pGameLevel)
+            return;
+
         for (auto* gameObj : Level().Objects.get_objects_map())
             if (gameObj)
                 if (auto* invItem = smart_cast<CInventoryItem*>(gameObj))
                     invItem->ReloadNames();
-        */
     }
 
     void InitLocalization(const char* lang) const
@@ -551,8 +555,7 @@ public:
 
         string_path S, S1;
         S[0] = 0;
-        //.		sscanf					(args ,"%s",S);
-        strcpy_s(S, args);
+        strncpy_s(S, sizeof(S), args, _MAX_PATH - 1);
 
 #ifdef DEBUG
         CTimer timer;
@@ -560,7 +563,16 @@ public:
 #endif
         if (!xr_strlen(S))
         {
-            strconcat(sizeof(S), S, Core.UserName, "_", "quicksave");
+            if (psActorQuickSaveNumberMax == 1)
+                xr_strconcat(S, Core.UserName, "_", "quicksave");
+            else
+            {
+                if (psActorQuickSaveNumberCurrent > psActorQuickSaveNumberMax)
+                    psActorQuickSaveNumberCurrent = 1;
+
+                xr_sprintf(S, "%s - quicksave %d", Core.UserName, psActorQuickSaveNumberCurrent++);
+            }
+
             NET_Packet net_packet;
             net_packet.w_begin(M_SAVE_GAME);
             net_packet.w_stringZ(S);
@@ -1010,6 +1022,25 @@ public:
     }
 };
 
+#include "ui/UIOutfitSlot.h"
+
+// outfit_slot_style_3d: подбор анимаций модели актора в слоте костюма (инвентарь открыт): ui_outfit_anim <анимация> [free] - по кругу,
+// тело держится в позе начала анимации (free: тело тоже двигается); без аргументов - обычные анимации
+class CCC_OutfitAnim : public IConsole_Command
+{
+public:
+    CCC_OutfitAnim(LPCSTR N) : IConsole_Command(N) { bEmptyArgsHandled = true; }
+
+    void Execute(LPCSTR args) override
+    {
+        string256 name{}, opt{};
+        if (args && args[0])
+            sscanf_s(args, "%255s %255s", name, (unsigned)sizeof(name), opt, (unsigned)sizeof(opt));
+        CUIOutfitDragDropList::PreviewAnim(name, !xr_strcmp(opt, "free"));
+    }
+
+    void fill_tips(vecTips& tips, u32 mode) override { CUIOutfitDragDropList::FillAnimTips(tips); }
+};
 class CCC_Spawn : public IConsole_Command
 {
 public:
@@ -1548,6 +1579,7 @@ void CCC_RegisterCommands()
     CMD1(CCC_ALifePath, "al_path"); // build path
 #endif // DEBUG
 
+    CMD4(CCC_Integer, "quick_save_count", &psActorQuickSaveNumberMax, 1, 10);
     CMD1(CCC_ALifeSave, "save"); // save game
     CMD1(CCC_ALifeLoadFrom, "load"); // load game from ...
     CMD1(CCC_LoadLastSave, "load_last_save"); // load last saved game from ...
@@ -1677,6 +1709,7 @@ void CCC_RegisterCommands()
     CMD1(CCC_Disinfo, "disable_info_portion");
     CMD1(CCC_Spawn, "g_spawn");
     CMD1(CCC_SpawnToInventory, "g_spawn_to_inventory");
+    CMD1(CCC_OutfitAnim, "ui_outfit_anim");
     CMD3(CCC_Mask, "g_god", &psActorFlags, AF_GODMODE);
     CMD3(CCC_Mask, "g_unlimitedammo", &psActorFlags, AF_UNLIMITEDAMMO);
     CMD3(CCC_Mask, "g_ammunition_on_belt", &psActorFlags, AF_AMMO_ON_BELT);
@@ -1794,6 +1827,8 @@ void CCC_RegisterCommands()
     CMD4(CCC_Integer, "show_wnd_rect", &g_show_wnd_rect, 0, 1);
     CMD4(CCC_Integer, "show_wnd_rect_all", &g_show_wnd_rect2, 0, 1);
     CMD4(CCC_Integer, "show_wnd_rect_names", &g_show_wnd_rect_text, 0, 1);
+    CMD3(CCC_Mask, "ui_fade_enabled", &psActorFlags, AF_UI_FADE);
+    CMD4(CCC_Float, "ui_fade_time", &g_UIFadeTime, 0.1f, 1.f);
 
     *g_last_saved_game = 0;
 
@@ -1815,4 +1850,12 @@ void CCC_RegisterCommands()
 
     extern BOOL bSenvironmentXrExport;
     CMD4(CCC_Integer, "senvironment_xr_export", &bSenvironmentXrExport, FALSE, TRUE);
+
+    // 3D models in UI (ui/UIModel.h) and 3D item icons in inventory cells (CUICellItem::Update3DIcon; also [ui3d_cell_icons] enabled)
+    CMD2(CCC_Bool, "g_3d_static_debug", &m_b3dStaticDebug);
+    CMD4(CCC_Integer, "ui3d_static_per_frame", &g_ui3d_static_per_frame, 1, 256);
+    CMD3(CCC_Token, "ui3d_projection", &g_ui3d_projection, ui3d_projection_token);
+    CMD2(CCC_Bool, "ui3d_tile_cache", &g_ui3d_tile_cache);
+    //CMD2(CCC_Bool, "ui3d_cell_icons", &g_ui3d_cell_icons);
+    CMD4(CCC_Float, "ui3d_cell_icons_scale", &g_ui3d_cell_icons_scale, 0.25f, 4.f);
 }

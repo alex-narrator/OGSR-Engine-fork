@@ -40,6 +40,8 @@ protected:
     u16 RenderMode{};
     u16 ChildIDX;
 
+    bool visible = true;
+
     // render-mode specifics
     union
     {
@@ -75,7 +77,6 @@ protected:
     virtual BOOL _PickBone(IKinematics::pick_result& r, float range, const Fvector& S, const Fvector& D, Fvisual* V, u16 bone_id, u32 iBase, u32 iCount) = 0;
 
 public:
-    BOOL has_visible_bones();
     CSkeletonX()
     {
         Parent = nullptr;
@@ -87,6 +88,23 @@ public:
     virtual void EnumBoneVertices(SEnumVerticesCallback& C, u16 bone_id) = 0;
     virtual BOOL PickBone(IKinematics::pick_result& r, float dist, const Fvector& start, const Fvector& dir, u16 bone_id) = 0;
     virtual void FillVertices(const Fmatrix& view, CSkeletonWallmark& wm, const Fvector& normal, float size, u16 bone_id) = 0;
+
+    bool has_visible_bones();
+
+    // the vertices' box in the pose the bones have now (skinned on the CPU from the vertex copy, model space): vertices of a hidden bone or of
+    // one flagged in skip_bones left out. 3D models in UI frame still icons by it (an idle motion moves the mesh off its bind-pose box)
+    void AddPosedBox(Fbox& box, const xr_vector<bool>* skip_bones);
+
+	ICF void set_simple_visible(bool val) { visible = val; }
+    ICF bool get_simple_visible() const { return visible; }
+    ICF bool uses_bone(u16 bone_id) const
+    {
+        if (RM_SINGLE == RenderMode)
+        {
+            return (u16)RMS_boneid == bone_id;
+        }
+        return BonesUsed[0] == bone_id; // not sure that it 's correct, but it should be enough for now
+    }
 
 protected:
     void _DuplicateIndices(const char* N, IReader* data);

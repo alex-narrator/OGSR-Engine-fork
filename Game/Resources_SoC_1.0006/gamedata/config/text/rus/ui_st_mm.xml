@@ -132,6 +132,9 @@
 	<string id="ui_mm_fps_lock">
 		<text>Лимит FPS</text>
 	</string>
+	<string id="ui_mm_menu_fps_lock">
+		<text>Лимит FPS в меню</text>
+	</string>
 	<string id="ui_mm_always_active">
 		<text>Отключить паузу при Alt + Tab</text>
 	</string>
@@ -538,6 +541,9 @@
 	<string id="fpslock144">
 		<text>144 кадра</text>
 	</string>
+	<string id="fpslock165">
+		<text>165 кадров</text>
+	</string>
 	<string id="fpslock240">
 		<text>240 кадров</text>
 	</string>
@@ -694,6 +700,12 @@
 	</string>
 	<string id="ui_st_weapon_bobbing">
 		<text>Раскачка оружия</text>
+	</string>
+	<string id="ui_st_fade_enabled">
+		<text>Плавное проявление ui (UI Fade)</text>
+	</string>
+	<string id="ui_st_fade_time">
+		<text>Плавность UI Fade</text>
 	</string>
 
 	<!-- Окно "Управление" -->

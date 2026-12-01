@@ -3,8 +3,9 @@
 #include "../xrRender/ColorMapManager.h"
 
 class light;
+class BendersMapResources;
 
-static void dummy(){}
+static void dummy() {}
 
 class CRenderTarget : public IRender_Target
 {
@@ -19,6 +20,7 @@ private:
     bool m_resetTemporalHistory{true};
     u32 dwAccumulatorClearMark;
     u32 dwFlareClearMark;
+    BendersMapResources* m_benders{};
 
 public:
     u32 dwLightMarkerID;
@@ -38,7 +40,6 @@ public:
     ref_rt rt_Base_Depth;
 
     // MRT-path
-
     ref_rt rt_Position; // 64bit,	fat	(x,y,z,?)				(eye-space)
     ref_rt rt_Color; // 64/32bit,fat	(r,g,b,specular-gloss)	(or decompressed MET-8-8-8-8)
     ref_rt rt_Velocity; // r2_RT_velocity
@@ -112,7 +113,6 @@ public:
 
 private:
     // OCCq
-
     ref_shader s_occq;
 
     // Accum
@@ -230,13 +230,16 @@ public:
 
     void u_compute_texgen_screen(CBackend& cmd_list, Fmatrix& dest);
 
-    ID3DRenderTargetView* get_base_rt() const { return rt_base[0/*HW.CurrentBackBuffer*/]->pRT; }
+    ID3DRenderTargetView* get_base_rt() const { return rt_base[0]->pRT; }
     ID3DDepthStencilView* get_base_zb() const { return rt_Base_Depth->pZRT[CHW::IMM_CTX_ID]; }
 
     void u_setrt(CBackend& cmd_list, const ref_rt& _1, const ref_rt& _2, const ref_rt& _3, const ref_rt& _4, ID3DDepthStencilView* zb);
     void u_setrt(CBackend& cmd_list, const ref_rt& _1, const ref_rt& _2, const ref_rt& _3, ID3DDepthStencilView* zb);
     void u_setrt(CBackend& cmd_list, const ref_rt& _1, const ref_rt& _2, ID3DDepthStencilView* zb);
     void u_setrt(CBackend& cmd_list, u32 W, u32 H, ID3DRenderTargetView* _1, ID3DRenderTargetView* _2, ID3DRenderTargetView* _3, ID3DDepthStencilView* zb);
+
+    // the clip-space screen triangle with the current element, render targets and viewport (uv 0..1 over the viewport)
+    void DrawScreenTriangle(CBackend& cmd_list);
 
     void u_calc_tc_noise(CBackend& cmd_list, Fvector2& p0, Fvector2& p1);
     void u_calc_tc_duality_ss(Fvector2& r0, Fvector2& r1, Fvector2& l0, Fvector2& l1);
@@ -251,6 +254,7 @@ public:
     void phase_smap_direct(CBackend& cmd_list, light* L, u32 sub_phase);
     void phase_smap_spot_clear(CBackend& cmd_list);
     void phase_smap_spot(CBackend& cmd_list, light* L) const;
+    void phase_smap_spot_end(CBackend& cmd_list) const;
     void phase_accumulator(CBackend& cmd_list);
     void phase_vol_accumulator(CBackend& cmd_list, bool cascade);
     void phase_blur(CBackend& cmd_list);
@@ -277,6 +281,10 @@ public:
     void phase_ssfx_bloom(CBackend& cmd_list);
     void phase_luminance(CBackend& cmd_list);
     void phase_combine(CBackend& cmd_list);
+    void phase_benders_map(CBackend& cmd_list); // bend map fill (render_PLAN_bend_map.md B2), before the G-buffer
+    void phase_benders_map_debug(CBackend& cmd_list);
+    // bm_cur / bm_old of screenspace_benders_map.h: corner, reference height, 1 / extent (w = 0: that map holds nothing)
+    void benders_map_constants(Fvector4& cur, Fvector4& old) const;
     void phase_pp(CBackend& cmd_list);
     void phase_combine_volumetric(CBackend& cmd_list);
 
@@ -367,6 +375,9 @@ private:
 
     bool reset_3dss_rendertarget(const bool need_reset = false);
 
+    void InitBendersMap();
+    void DestroyBendersMap();
+
     void ProcessCAS(CBackend& cmd_list);
     void BeginPostprocess(CBackend& cmd_list, bool temporalOutput);
 
@@ -383,5 +394,4 @@ private:
 public:
     ID3D11Texture2D* m_ImguiTex{};
     ID3D11ShaderResourceView* m_ImguiSRV{};
-
 };

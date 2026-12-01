@@ -387,9 +387,18 @@ constexpr xr_token FpsLockToken[] = {
     {"nofpslock", 0},
     {"fpslock60", 60},
     {"fpslock120", 120},
-    {"fpslock144", 144},
+    {"fpslock144", 144}, 
+    {"fpslock165", 165},
     {"fpslock240", 240},
     {nullptr, 0}};
+
+constexpr xr_token MMenuFpsLockToken[] = {
+    {"fpslock60", 60},
+    {"fpslock120", 120},
+    {"fpslock144", 144}, 
+    {"fpslock165", 165},
+    {"fpslock240", 240},
+    {}};
 
 class CCC_soundDevice : public CCC_Token
 {
@@ -524,6 +533,9 @@ void CCC_Register()
     // Render device states
     CMD3(CCC_Mask, "rs_always_active", &psDeviceFlags, rsAlwaysActive);
     CMD3(CCC_Token, "r_fps_lock", &g_dwFPSlimit, FpsLockToken);
+    CMD3(CCC_Token, "r_mm_fps_lock", &g_dwMMenuFPSlimit, MMenuFpsLockToken);
+
+    CMD3(CCC_Mask, "g_hom_dbg", &psDeviceFlags, rsHomDraw);
 
     CMD3(CCC_Mask, "rs_v_sync", &psDeviceFlags, rsVSync);
     CMD3(CCC_Mask, "rs_fullscreen", &psDeviceFlags, rsFullscreen);
@@ -620,7 +632,7 @@ void CCC_Register()
     }
 
     extern float psShedulerMax;
-    CMD4(CCC_Float, "rs_sheduler_max", &psShedulerMax, 3.f, 66.f);
+    CMD4(CCC_Float, "rs_sheduler_max", &psShedulerMax, 3.f, 10.f);
 
     CMD1(CCC_DbgLALibDump, "dbg_lalib_dump");
 
@@ -635,4 +647,6 @@ void CCC_Register()
 
     extern BOOL g_console_show_always;
     CMD2(CCC_Bool, "g_console_show_always", &g_console_show_always);
+
+    CMD3(CCC_Mask, "ph_exp_fix_angular_drag", &psDeviceFlags, rsPHEF_ANGULAR_DRAG);
 };

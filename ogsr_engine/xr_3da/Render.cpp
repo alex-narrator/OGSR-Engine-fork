@@ -20,5 +20,6 @@ bool IRender_interface::shader_option_hud_loading() { return m_hud_loading; }
 
 ENGINE_API ShExports shader_exports{};
 
-ENGINE_API GRASS_SHADER_DATA grass_shader_data{};
-ENGINE_API GRASS_SHADER_DATA_OLD grass_shader_data_old{};
+ENGINE_API GRASS_BENDERS_GPU grass_benders_gpu{};
+
+ENGINE_API VEHICLE_CABIN vehicle_cabin{};

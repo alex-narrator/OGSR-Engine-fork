@@ -10,6 +10,7 @@
 #include "UITextureMaster.h"
 #include "UIScrollView.h"
 #include "UIIconParams.h"
+#include "UICellItem.h"
 #include "MMSound.h"
 #include "UIOptionsItem.h"
 
@@ -118,6 +119,11 @@ void CUIWindow::script_register(lua_State* L)
                   .def("IsShown", &CUIWindow::IsShown)
                   .def("SetFont", &CUIWindow::SetFont)
                   .def("GetFont", &CUIWindow::GetFont)
+                  .def("SetFadeDuration", &CUIWindow::SetFadeDuration)
+                  .def("SetFadeDurationDefault", &CUIWindow::SetFadeDurationDefault)
+                  .def("GetFadeDuration", &CUIWindow::GetFadeDuration)
+                  .def("IsFading", &CUIWindow::IsFading)
+                  .def("FinishFade", &CUIWindow::FinishFade)
 
                   .def("DetachFromParent", &CUIWindow::DetachFromParent)
 
@@ -134,6 +140,7 @@ void CUIWindow::script_register(lua_State* L)
                   .def("FindChild", (CUIWindow * (CUIWindow::*)(LPCSTR)) & CUIWindow::FindChild)
                   .def("GetButton", &wnd_object_cast<CUIButton>)
                   .def("GetCUIStatic", &wnd_object_cast<CUIStatic>)
+                  .def("GetCellItem", &wnd_object_cast<CUICellItem>)
                   .def("GetAbsoluteRect", (void(CUIWindow::*)(Frect&)) & CUIWindow::GetAbsoluteRect)
                   .def("SetPriority", &CUIWindow::SetPriority)
                   .def("GetPriority", &CUIWindow::GetPriority)
@@ -192,8 +199,9 @@ void CUIWindow::script_register(lua_State* L)
                   .def_readonly("grid_x", &CIconParams::grid_x)
                   .def_readonly("grid_y", &CIconParams::grid_y)
                   .property("icon_name", &CIconParams__get_name)
+                  .def("has_icon", &CIconParams::has_icon)
                   .def("original_rect", &CIconParams::original_rect)
-                  .def("set_shader", (void(CIconParams::*)(CUIStatic*)) & CIconParams::set_shader),
+                  .def("set_shader", (void(CIconParams::*)(CUIStatic*) const) & CIconParams::set_shader),
 
               //		.def("",						&CUIFrameLineWnd::)
               //		.def("",						&CUIFrameLineWnd::)

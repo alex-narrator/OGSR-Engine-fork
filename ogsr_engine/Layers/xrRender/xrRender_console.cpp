@@ -16,12 +16,12 @@ constexpr xr_token CascadesSmapSizeToken[]{// {"512x512", 512},
                                       //{"8192x8192", 8192},
                                       {}};
 
-u32 r2_SmapLightsSize = 3072;
+u32 r2_SmapLightsSize = 2560;
 constexpr xr_token LightsSmapSizeToken[]{//{"1536x1536", 1536},
                                         {"2048x2048", 2048},
                                         {"2560x2560", 2560},
                                         {"3072x3072", 3072},
-                                        {"4096x4096", 4096},
+                                        //{"4096x4096", 4096},
                                         //{"6144x6144", 6144},
                                         //{"8192x8192", 8192},
                                         {}};
@@ -119,9 +119,7 @@ constexpr xr_token qsun_quality_token[] = {{"st_opt_low", 0},
                                            {"st_opt_extreme", 4},
                                            {nullptr, 0}};
 
-//	“Off”
-//	“DX10.0 style [Standard]”
-//	“DX10.1 style [Higher quality]”
+int ps_r_benders_map_debug{};
 
 // Common
 extern int psSkeletonUpdate;
@@ -166,7 +164,6 @@ Fvector4 ps_scope3_params = Fvector4().set(1.25f, 4.f, 0.0f, 0.0f); // relative 
 // R2-specific
 Flags64 ps_r2_ls_flags = {
     R2FLAG_SUN |
-    R2FLAG_EXP_DONT_TEST_UNSHADOWED | 
     R3FLAG_DYN_WET_SURF |
     R3FLAG_VOLUMETRIC_SMOKE |
     R2FLAG_DETAIL_BUMP | 
@@ -193,6 +190,7 @@ Flags64 ps_r2_ls_flags = {
     R2FLAGEXT_SSLR |
     R2FLAGEXT_SHADER_CACHE |
     R2FLAGEXT_SSFX_INTER_GRASS |
+    R2FLAGEXT_SSFX_INTER_BRANCHES |
     R2FLAGEXT_FONT_SHADOWS
 //    | R2FLAGEXT_SSFX_SHADOWS
 //    | R2FLAGEXT_SSFX_SSS
@@ -201,6 +199,7 @@ Flags64 ps_r2_ls_flags = {
     | R2FLAG_SMAP_2SIDE
     | R2FLAGEXT_USE_ACES
     | R2FLAGEXT_LENS_FLARE
+    | R2FLAG_EXP_MT_LODS
 };
 
 BOOL ps_no_scale_on_fade = 0; // Alundaio
@@ -216,6 +215,8 @@ float ps_r2_ls_bloom_threshold = .00001f; // r2-only
 float ps_r2_mblur = .0f; // .5f
 float ps_r2_ls_depth_scale = 1.00001f; // 1.00001f
 float ps_r2_ls_depth_bias = -0.00005f; // SSS19 Edited //-0.0003f; // -0.0001f
+float ps_r2_ls_slope_bias = 2.f; // local light shadow maps: SlopeScaledDepthBias of the caster pass, 0 = off
+float ps_r2_ls_slope_bias_clamp = 0.001f; // local light shadow maps: DepthBiasClamp (post-projection depth), 0 = no clamp
 float ps_r2_ls_squality = 1.0f; // 1.00f
 float ps_r2_sun_tsm_bias = -0.01f; //
 
@@ -233,14 +234,26 @@ int ps_r2_dhemi_count = 5; // 5
 
 float ps_lens_flare_sun_blend{};
 
+// 3D models in UI (r4_ui_models.cpp): supersampling and the light rig. Directions are in the tile camera's view space (x right, y up, z into the
+// screen) and point where the light travels; colours are linear, the result goes through exposure and a filmic curve
+int ps_r_ui3d_ssaa = 2;
+int ps_r_ui3d_ssaa_small = 4; // tiles up to 256 px
+Fvector3 ps_r_ui3d_key_dir{0.45f, -0.55f, 0.70f};
+Fvector3 ps_r_ui3d_key_color{2.6f, 2.5f, 2.4f};
+Fvector3 ps_r_ui3d_fill_dir{-0.75f, 0.10f, 0.65f};
+Fvector3 ps_r_ui3d_fill_color{0.55f, 0.6f, 0.7f};
+Fvector3 ps_r_ui3d_ambient{0.45f, 0.45f, 0.48f};
+float ps_r_ui3d_exposure = 1.f;
+float ps_r_ui3d_mipbias = -0.5f; // texture mip LOD bias in the tiles
+
 float ps_r2_lt_smooth = 1.f;
 float ps_r2_slight_fade = 1.0f;
 
 Fvector4 ps_ssfx_lut{}; // x - интенсивность, y - номер эффекта
-Fvector3 ps_ssfx_shadows{
-    1024.f, 1536.f,
-    0.0f}; // x - Minimum shadow map resolution. When lights are away from the player the resolution of shadows drop to improve performance ( at the cost of image quality ), y -
-           // Maximum shadow map resolution. When lights are closer, the resolution increases to improve the image quality of shadows ( at the cost of performance ).
+
+int r_lights_smap_min{128}; // Minimum shadow map resolution. When lights are away from the player the resolution of shadows drop to improve performance ( at the cost of image quality )
+int r_lights_smap_max{1280}; // Maximum shadow map resolution. When lights are closer, the resolution increases to improve the image quality of shadows ( at the cost of performance )
+
 Fvector3 ps_ssfx_shadow_bias{0.4f, 0.03f, 0.0f};
 
 int ps_ssfx_bloom_use_presets = 0;
@@ -283,9 +296,12 @@ Fvector4 ps_ssfx_rain_3{0.15f, 1.f, 0.0f, 0.0f}; // Alpha, Refraction ( Splashes
 
 Fvector3 ps_ssfx_shadow_cascades{25.f, 60.f, 160.f};
 Fvector4 ps_ssfx_grass_shadows = {0.0f, 0.0f, 50.0f, 0.0f}; // X - каскады на которых будут рендериться тени (0 - на первом, 1 - на первом и втором, 2 - на всех трёх), Y - устарело и более не используется, Z - дальность на которой будут рендериться тени от источников света (НЕ СОЛНЦА)
-Fvector4 ps_ssfx_grass_interactive{1.f, static_cast<float>(GRASS_SHADER_DATA_COUNT), 2000.f, 1.0f};
+Fvector4 ps_ssfx_grass_interactive{1.f, static_cast<float>(GRASS_SHADER_DATA_COUNT), 2000.f, 1.0f}; // X - включено ли для актора (0/1), Y - максимальное кол-во обрабатываемых объектов (максимально 64), Z - дальность действия (в distance_to_sqr), W - сила эффекта взрывов (0..1? не понятно зачем но ок)
 Fvector4 ps_ssfx_int_grass_params_1{2.0f, 1.0f, 1.0f, 25.f};
 Fvector4 ps_ssfx_int_grass_params_2{1.0f, 5.0f, 1.0f, 1.0f};
+
+// HOM occlusion test: an object is hidden only if occluders cover the samples all around its screen rect, not just the ones nearest to its edges
+int ps_r__hom_conservative{0};
 
 BOOL ps_ssfx_terrain_grass_align{TRUE}; // Grass align
 float ps_ssfx_terrain_grass_slope{1.0f}; // Grass slope limit
@@ -316,8 +332,6 @@ float dm_current_fade = 47.5; // float(2*dm_current_size)-.5f;
 
 float ps_current_detail_density = 0.6;
 float ps_current_detail_scale = 1.f;
-float ps_r2_no_details_radius = 0.f;
-float ps_r2_no_rain_radius = 0.f;
 
 float ps_r2_gloss_factor = 4.0f;
 
@@ -556,6 +570,20 @@ public:
 };
 #endif //	DEBUG
 
+class CCC_Details_Reload : public IConsole_Command
+{
+public:
+    CCC_Details_Reload(const char* N) : IConsole_Command(N) { bEmptyArgsHandled = true; }
+    void Execute(const char* args) override
+    {
+        RImplementation.Details->Unload();
+        xr_delete(RImplementation.Details);
+
+        RImplementation.Details = xr_new<CDetailManager>();
+        RImplementation.Details->Load();
+    }
+};
+
 class CCC_PART_Export : public IConsole_Command
 {
 public:
@@ -733,10 +761,8 @@ void xrRender_initconsole()
 
     CMD4(CCC_detail_radius, "r__detail_radius", &ps_r__detail_radius, 70, 300);
     CMD4(CCC_detail_reset, "r__detail_density", &ps_current_detail_density, 0.2f, 0.9f);
-    CMD4(CCC_detail_reset, "r__detail_scale", &ps_current_detail_scale, 0.7f, 1.5f);
+    CMD4(CCC_detail_reset, "r__detail_scale", &ps_current_detail_scale, 0.7f, 2.0f);
 
-    CMD4(CCC_Float, "r2_no_details_radius", &ps_r2_no_details_radius, 0.f, 5.f);
-    CMD4(CCC_Float, "r2_no_rain_radius", &ps_r2_no_rain_radius, 0.f, 5.f);
 
     CMD4(CCC_Integer, "r__tf_aniso", &ps_r__tf_Anisotropic, 1, 16);
     CMD4(CCC_Integer, "r__tf_aniso_smap", &ps_r__tf_Anisotropic_SMAP, 1, 16);
@@ -779,9 +805,12 @@ void xrRender_initconsole()
 
     CMD3(CCC_Mask64, "r2_disable_static_normal", &ps_r2_ls_flags_ext, R2FLAGEXT_DISABLE_STATIC_NORMAL);
     CMD3(CCC_Mask64, "r2_disable_static_lod", &ps_r2_ls_flags_ext, R2FLAGEXT_DISABLE_STATIC_LOD);
+    CMD3(CCC_Mask64, "r2_disable_static_lod_textures", &ps_r2_ls_flags_ext, R2FLAGEXT_DISABLE_STATIC_LOD_TEXTURES);
     CMD3(CCC_Mask64, "r2_disable_static_progressive", &ps_r2_ls_flags_ext, R2FLAGEXT_DISABLE_STATIC_PROGRESSIVE);
     CMD3(CCC_Mask64, "r2_disable_static_tree", &ps_r2_ls_flags_ext, R2FLAGEXT_DISABLE_STATIC_TREE);
     CMD3(CCC_Mask64, "r2_disable_static_tree_progressive", &ps_r2_ls_flags_ext, R2FLAGEXT_DISABLE_STATIC_TREE_PROGRESSIVE);
+
+    CMD4(CCC_Integer, "r__hom_conservative", &ps_r__hom_conservative, 0, 1);
 
     // CMD3(CCC_Mask64, "r2_render_on_prefetch", &ps_r2_ls_flags_ext, R2FLAGEXT_RENDER_ON_PREFETCH);
 
@@ -815,8 +844,14 @@ void xrRender_initconsole()
     CMD3(CCC_Token, "r__smap_cascade0_size", &r2_SmapCascade0Size, CascadesSmapSizeToken);
     // CMD3(CCC_Token, "r__smap_cascade1_size", &r2_SmapCascade1Size, CascadesSmapSizeToken);
     CMD3(CCC_Token, "r__smap_cascade2_size", &r2_SmapCascade2Size, CascadesSmapSizeToken);
+    // Размер полотна smap лампочек, на котором размещаются много шедоумап разных размеров
     CMD3(CCC_Token, "r__smap_lights_size", &r2_SmapLightsSize, LightsSmapSizeToken);
     CMD3(CCC_Token, "r__smap_rain_size", &r2_SmapRainSize, RainSmapSizeToken);
+
+    // минимальный размер smap лампочки, когда она далеко от актора
+    CMD4(CCC_Integer, "r__smap_lights_min", &r_lights_smap_min, 128, 512);
+    // максимальный размер smap лампочки, когда она близко к актору
+    CMD4(CCC_Integer, "r__smap_lights_max", &r_lights_smap_max, 512, 2048);
 
     CMD3(CCC_Mask64, "r_smap_2side", &ps_r2_ls_flags, R2FLAG_SMAP_2SIDE);
     CMD3(CCC_Mask64, "r_smap_lights_2side", &ps_r2_ls_flags, R2FLAG_SMAP_LIGHTS_2SIDE);
@@ -845,6 +880,8 @@ void xrRender_initconsole()
 
     CMD4(CCC_Float, "r2_ls_depth_scale", &ps_r2_ls_depth_scale, 0.5, 1.5);
     CMD4(CCC_Float, "r2_ls_depth_bias", &ps_r2_ls_depth_bias, -0.5, +0.5);
+    CMD4(CCC_Float, "r2_ls_slope_bias", &ps_r2_ls_slope_bias, 0.f, 10.f);
+    CMD4(CCC_Float, "r2_ls_slope_bias_clamp", &ps_r2_ls_slope_bias_clamp, 0.f, 0.1f);
 
     CMD4(CCC_Float, "r2_parallax_h", &ps_r2_df_parallax_h, .0f, .5f);
     CMD4(CCC_Float, "r2_parallax_range", &ps_r2_df_parallax_range, 5.0f, 175.0f);
@@ -858,6 +895,7 @@ void xrRender_initconsole()
     CMD3(CCC_Mask64, "r_mt_particles", &ps_r2_ls_flags, R2FLAG_EXP_MT_PARTICLES);
     CMD3(CCC_Mask64, "r_mt_lights", &ps_r2_ls_flags, R2FLAG_EXP_MT_LIGHTS);
     CMD3(CCC_Mask64, "r_mt_bones", &ps_r2_ls_flags, R2FLAG_EXP_MT_BONES);
+    CMD3(CCC_Mask64, "r_mt_lods", &ps_r2_ls_flags, R2FLAG_EXP_MT_LODS);
 
     CMD3(CCC_Mask64, "r2_volumetric_lights", &ps_r2_ls_flags, R2FLAG_VOLUMETRIC_LIGHTS);
 
@@ -883,6 +921,7 @@ void xrRender_initconsole()
     CMD3(CCC_Mask64, "r2_detail_bump", &ps_r2_ls_flags, R2FLAG_DETAIL_BUMP);
 
     CMD3(CCC_Token, "r2_sun_quality", &ps_r_sun_quality, qsun_quality_token);
+    CMD4(CCC_Integer, "r_benders_map_debug", &ps_r_benders_map_debug, 0, 2); // bend map in the top left corner: 1 push / down, 2 height
 
     CMD3(CCC_Mask64, "r2_visor_refl", &ps_r2_ls_flags_ext, R2FLAGEXT_VISOR_REFL);
     CMD3(CCC_Mask64, "r2_visor_refl_control", &ps_r2_ls_flags_ext, R2FLAGEXT_VISOR_REFL_CONTROL);
@@ -903,6 +942,8 @@ void xrRender_initconsole()
 #ifdef DEBUG
     CMD1(CCC_Fog_Reload, "r3_fog_reload");
 #endif //	DEBUG
+
+    CMD1(CCC_Details_Reload, "r_reload_details");
 
     CMD3(CCC_Mask64, "r3_dynamic_wet_surfaces", &ps_r2_ls_flags, R3FLAG_DYN_WET_SURF);
     CMD4(CCC_Float, "r3_dynamic_wet_surfaces_near", &ps_r3_dyn_wet_surf_near, 5, 70);
@@ -954,13 +995,12 @@ void xrRender_initconsole()
 */
 
     // Screen Space Shaders
-    CMD4(CCC_Vector3, "ssfx_shadows", &ps_ssfx_shadows, (Fvector3{128.f, 1024.f, 0.f}), (Fvector3{1536.f, 3072.f, 0.f}));
-
     CMD4(CCC_Vector3, "ssfx_shadow_bias", &ps_ssfx_shadow_bias, Fvector3().set(0, 0, 0), Fvector3().set(1.0, 1.0, 1.0));
     CMD4(CCC_Vector4, "ssfx_lut", &ps_ssfx_lut, Fvector4().set(0.0, 0.0, 0.0, 0.0), tw2_max);
 
     CMD4(CCC_Vector4, "ssfx_wind_grass", &ps_ssfx_wind_grass, (Fvector4{}), (Fvector4{20.0f, 5.0f, 5.0f, 5.0f}));
     CMD4(CCC_Vector4, "ssfx_wind_trees", &ps_ssfx_wind_trees, (Fvector4{}), (Fvector4{20.0f, 5.0f, 5.0f, 1.0f}));
+    CMD3(CCC_Mask64, "ssfx_wind_by_height", &ps_r2_ls_flags, R2FLAGEXT_WIND_BY_HEIGHT);
 
     CMD4(CCC_Vector4, "ssfx_florafixes_1", &ps_ssfx_florafixes_1, (Fvector4{}), (Fvector4{1.0f, 1.0f, 1.0f, 1.0f}));
     CMD4(CCC_Vector4, "ssfx_florafixes_2", &ps_ssfx_florafixes_2, (Fvector4{}), (Fvector4{10.0f, 1.0f, 1.0f, 1.0f}));
@@ -1054,4 +1094,21 @@ void xrRender_initconsole()
     CMD1(CCC_OCC_Enable, "r_occ_enable");
     CMD4(CCC_Integer, "r_occ_delay_invisible_min", &delay_invisible_min, 1, 10);
     CMD4(CCC_Integer, "r_occ_delay_invisible_max", &delay_invisible_max, 1, 10);
+
+    // 3D models in UI (r4_ui_models.cpp): a change re-renders the cached tiles
+    CMD4(CCC_Integer, "r_ui3d_ssaa", &ps_r_ui3d_ssaa, 1, 4);
+    CMD4(CCC_Integer, "r_ui3d_ssaa_small", &ps_r_ui3d_ssaa_small, 1, 4);
+    CMD4(CCC_Vector3, "r_ui3d_key_dir", &ps_r_ui3d_key_dir, (Fvector3{-1.f, -1.f, -1.f}), (Fvector3{1.f, 1.f, 1.f}));
+    CMD4(CCC_Vector3, "r_ui3d_key_color", &ps_r_ui3d_key_color, (Fvector3{0.f, 0.f, 0.f}), (Fvector3{10.f, 10.f, 10.f}));
+    CMD4(CCC_Vector3, "r_ui3d_fill_dir", &ps_r_ui3d_fill_dir, (Fvector3{-1.f, -1.f, -1.f}), (Fvector3{1.f, 1.f, 1.f}));
+    CMD4(CCC_Vector3, "r_ui3d_fill_color", &ps_r_ui3d_fill_color, (Fvector3{0.f, 0.f, 0.f}), (Fvector3{10.f, 10.f, 10.f}));
+    CMD4(CCC_Vector3, "r_ui3d_ambient", &ps_r_ui3d_ambient, (Fvector3{0.f, 0.f, 0.f}), (Fvector3{4.f, 4.f, 4.f}));
+    CMD4(CCC_Float, "r_ui3d_exposure", &ps_r_ui3d_exposure, 0.1f, 8.f);
+    CMD4(CCC_Float, "r_ui3d_mipbias", &ps_r_ui3d_mipbias, -3.f, 3.f);
+
+#ifdef TRACY_ENABLE
+    CMD2(CCC_Bool, "r_old_gpu_profiler_enable", &old_gpu_profiler_enable);
+
+    CMD4(CCC_Integer, "r_tracy_gpu_zones", &gpu_zones::enabled, 0, 1); // GPU_ZONE / GPU_ZONE_STR zones (Debug/dxGpuZones.h)
+#endif
 }

@@ -202,20 +202,28 @@ ICF float CalcHudSSA(float& dist_sqr, const Fvector& C, dxRender_Visual* V)
 
 void R_dsgraph_structure::r_dsgraph_insert_dynamic(IRenderable* root, dxRender_Visual* pVisual, Fmatrix& xform, Fvector& center)
 {
+    // Nothing to draw: a particle effect without a sprite (CPEDef::dfSprite off, or no shader / texture name) has no shader,
+    // e.g. an effect that only emits child effects in a group. Used to crash on pVisual->shader->E[4] below.
+    if (!pVisual->shader)
+        return;
+
     if (pVisual->getVisData().marker[context_id] == marker)
         return;
     pVisual->getVisData().marker[context_id] = marker;
 
     //ZoneScoped;
 
+    // a 3D model of the UI (CUIModels::render): its own camera at the origin, no distortion pass, its own lists
+    const bool is_ui = root && root->renderable_UI();
+
     float dist_sqr;
     float SSA;
-    if (root && root->renderable_HUD())
+    if (is_ui || (root && root->renderable_HUD()))
         SSA = CalcHudSSA(dist_sqr, center, pVisual);
     else
         SSA = CalcSSA(dist_sqr, center, pVisual->getVisData().sphere.R /*+ 0*/);
 
-    if (SSA <= r_ssaDISCARD)
+    if (!is_ui && SSA <= r_ssaDISCARD)
         return;
 
     // Distortive geometry should be marked and R2 special-cases it
@@ -223,18 +231,33 @@ void R_dsgraph_structure::r_dsgraph_insert_dynamic(IRenderable* root, dxRender_V
     // b) Should be rendered to special distort buffer in another pass
     VERIFY(pVisual->shader._get());
     ShaderElement* sh_d = &*pVisual->shader->E[4];
-    if (RImplementation.o.distortion && sh_d && sh_d->flags.bDistort && pmask[sh_d->flags.iPriority / 2])
+    if (!is_ui && RImplementation.o.distortion && sh_d && sh_d->flags.bDistort && pmask[sh_d->flags.iPriority / 2])
     {
         mapMatrixItems& matrixItems = mapDistort[sh_d->passes[0]._get()];
         matrixItems.items->emplace_back(_MatrixItem{.ssa = SSA, .pObject = root, .pVisual = pVisual, .Matrix = xform});
     }
 
     // Select shader
-    ShaderElement* sh = RImplementation.rimp_select_sh_dynamic(pVisual, dist_sqr, root ? root->renderable_HUD() : false, phase);
+    ShaderElement* sh = RImplementation.rimp_select_sh_dynamic(pVisual, dist_sqr, is_ui || (root ? root->renderable_HUD() : false), phase);
     if (nullptr == sh)
         return;
     if (!pmask[sh->flags.iPriority / 2])
         return;
+
+    // UI rendering: G-buffer elements by priority, strict sorted ones (glass, particles) in the forward pass of the tile
+    if (is_ui)
+    {
+        R_ASSERT(CUIModels::is_active());
+
+        if (sh->flags.bStrictB2F)
+        {
+            mapUISorted.insert_anyway(dist_sqr, _MatrixItemS({.ssa = SSA, .pObject = root, .pVisual = pVisual, .Matrix = xform, .se = sh}));
+            return;
+        }
+
+        mapUI[sh->flags.iPriority / 2].insert_anyway(dist_sqr, _MatrixItemS({.ssa = SSA, .pObject = root, .pVisual = pVisual, .Matrix = xform, .se = sh}));
+        return;
+    }
 
     // HUD rendering
     if (root && root->renderable_HUD())
@@ -480,6 +503,13 @@ void R_dsgraph_structure::add_leafs_dynamic(IRenderable* root, dxRender_Visual* 
         }
     }
         return;
+    case MT_PARTICLE_EFFECT:
+        // Main pass only, like the groups above. CParticleEffect::Render fills the immediate context's dynamic VB, so it can't record into the
+        // shadow-map contexts (sun cascades, lights) on worker threads: "particles\set" (priority 1, so it passes the shadow pmask) asserted
+        // "_VertexStream cannot lock on parallel thread" there.
+        if (phase != CRender::PHASE_NORMAL)
+            return;
+        [[fallthrough]];
     default: {
         // General type of visual
         // Calculate distance to it's center
@@ -784,7 +814,7 @@ void R_dsgraph_structure::reset()
     val_feedback = nullptr;
 
     lstLODs.clear();
-    lstLODgroups.clear();
+    lods_prepared = false;
     lstRenderables.clear();
 
     for (int i = 0; i < SHADER_PASSES_MAX; ++i)
@@ -800,6 +830,10 @@ void R_dsgraph_structure::reset()
 
     mapHUD.destroy();
     mapHUDSorted.destroy();
+
+    mapUI[0].destroy();
+    mapUI[1].destroy();
+    mapUISorted.destroy();
 
     mapWmark.destroy();
     mapEmissive.destroy();

@@ -19,6 +19,7 @@
 #include "embedded_editor_debug_rt.h"
 #include "embedded_editor_game.h"
 #include "embedded_editor_settings.h"
+#include "embedded_editor_ui3d.h"
 
 #include "../Layers/xrRender/Debug/dxPixEvents.h"
 
@@ -54,6 +55,8 @@ CImGuiEditor::CImGuiEditor() {
     CImGuiSoundEnvWnd* sound_env_wnd = xr_new<CImGuiSoundEnvWnd>();
     sound_env_wnd->m_Name = "SoundEnv###SoundEnv";
     m_Windows.push_back(sound_env_wnd);
+
+    m_Windows.push_back(xr_new<CImGuiUI3dWnd>());
 
     auto* settings_wnd = xr_new<CImGuiSettingsWnd>();
     m_Windows.push_back(settings_wnd);
@@ -217,6 +220,9 @@ void CImGuiMainWnd::Render()
     ImGui::PlotHistogram("##FPS", frames.data(), frames.size(), 0, nullptr, 0.0f, 300.0f, ImVec2{ImGui::GetContentRegionAvail().x, 100});
 
 #ifdef TRACY_ENABLE
+    if (!tracy::GetProfiler().IsConnected())
+    {
+
     ImGui::Separator();
 
     static int stack_levels = 8;
@@ -232,6 +238,8 @@ void CImGuiMainWnd::Render()
             float time_milliseconds = (float)time_micros * 0.001f;
             ImGui::Text("%*s%s: %.3fms", event.stack * 2, " ", event.name.c_str(), time_milliseconds);
         }
+    }
+
     }
 #endif
 
